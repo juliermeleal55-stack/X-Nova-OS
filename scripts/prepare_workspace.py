@@ -262,7 +262,7 @@ def install_s10plus_kernel_builder(workspace):
 
 
 def sanitize_s10plus_inherited_debloat(workspace):
-    """Keep hardware, carrier, security and core connectivity dependencies on G975F."""
+    """Keep G975F hardware, carrier, location, identity, payment, update and connectivity dependencies."""
     workspace = Path(workspace).resolve(strict=True)
     generic = workspace / 'unica/debloat.sh'
     platform = workspace / 'platform/exynos9820/debloat.sh'
@@ -320,6 +320,7 @@ system/priv-app/SsuService
         'system/app/CarrierDefaultApp',
         'system/app/ccinfo',
         'system/app/Fast',
+        'system/app/SamsungPassAutofill_v1',
         'system/app/MDMApp',
         'system/app/Rampart',
         'system/app/SamsungTTSVoice_en_US_l03',
@@ -329,6 +330,27 @@ system/priv-app/SsuService
         'system/app/UniversalMDMClient',
         'system/app/WifiGuider',
         'system/etc/default-permissions/default-permissions-com.sec.spp.push.xml',
+        'system/etc/init/samsung_pass_authenticator_service.rc',
+        'system/etc/permissions/authfw.xml',
+        'system/etc/permissions/com.samsung.feature.samsungpositioning.xml',
+        'system/etc/permissions/privapp-permissions-com.samsung.android.app.updatecenter.xml',
+        'system/etc/permissions/privapp-permissions-com.samsung.android.authfw.xml',
+        'system/etc/permissions/privapp-permissions-com.samsung.android.samsungpass.xml',
+        'system/etc/permissions/privapp-permissions-com.samsung.android.samsungpositioning.xml',
+        'system/etc/permissions/privapp-permissions-com.samsung.android.spayfw.xml',
+        'system/etc/permissions/privapp-permissions-com.samsung.oda.service.xml',
+        'system/etc/permissions/privapp-permissions-com.wssyncmldm.xml',
+        'system/etc/sysconfig/preinstalled-packages-com.samsung.android.spayfw.xml',
+        'system/etc/sysconfig/samsungauthframework.xml',
+        'system/etc/sysconfig/samsungpassapp.xml',
+        'system/priv-app/AppUpdateCenter',
+        'system/priv-app/AuthFramework',
+        'system/priv-app/FotaAgent',
+        'system/priv-app/OdaService',
+        'system/priv-app/PaymentFramework',
+        'system/priv-app/SamsungPass',
+        'system/priv-app/SamsungPositioning',
+        'system/priv-app/SVoiceIME',
         'system/etc/permissions/privapp-permissions-com.sec.bcservice.xml',
         'system/etc/permissions/privapp-permissions-com.sec.imslogger.xml',
         'system/etc/permissions/privapp-permissions-com.sec.spp.push.xml',
@@ -394,16 +416,27 @@ system/priv-app/VideoScan
         '# Camera SDK is retained; do not remove Samsung camera services or libraries.\n',
         'Exynos 9820 Camera SDK',
     )
+    hotspot_overlays = (
+        'overlay/SoftapOverlay6GHz',
+        'overlay/SoftapOverlayDualAp',
+        'overlay/SoftapOverlayOWE',
+    )
+    for entry in hotspot_overlays:
+        platform_text = keep_entry(platform_text, entry)
 
     generic.write_text(generic_text, encoding='utf-8')
     platform.write_text(platform_text, encoding='utf-8')
     return {
         'status': 'hardware-aware-inherited-debloat',
         'retained_generic_paths': list(retained_entries),
+        'retained_platform_paths': list(hotspot_overlays),
         'retained_partitions': ['prism', 'optics'],
         'camera_sdk_retained': True,
         'defex_retained': True,
         'sim_unlock_retained': True,
+        'auth_pass_payment_update_retained': True,
+        'positioning_retained': True,
+        'hotspot_overlays_retained': True,
     }
 
 

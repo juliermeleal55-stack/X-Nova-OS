@@ -194,7 +194,7 @@ class StageTests(unittest.TestCase):
             recipe = target_dir / 'debloat.sh'
             evidence = workspace / 'reference/cross-audit/artisan_current/unica/debloat.sh'
             self.assertTrue(recipe.is_file())
-            self.assertEqual(len(json.loads(profile.read_text())['entries']), 32)
+            self.assertEqual(len(json.loads(profile.read_text())['entries']), 73)
             self.assertTrue(evidence.is_file())
             self.assertEqual(evidence.read_bytes(),
                              (ROOT / 'reference/cross-audit/artisan_current/unica/debloat.sh').read_bytes())
@@ -482,6 +482,9 @@ EXTRACT_OS_PARTITIONS
             self.assertTrue(policy['camera_sdk_retained'])
             self.assertTrue(policy['defex_retained'])
             self.assertTrue(policy['sim_unlock_retained'])
+            self.assertTrue(policy['auth_pass_payment_update_retained'])
+            self.assertTrue(policy['positioning_retained'])
+            self.assertTrue(policy['hotspot_overlays_retained'])
             source = workspace / 'unica/debloat.sh'
             platform = workspace / 'platform/exynos9820/debloat.sh'
             command = 'SOURCE_IS_ESIM_SUPPORTED=true; TARGET_IS_ESIM_SUPPORTED=false; source "$1"; source "$2"; printf "%s\\0" "$ODM_DEBLOAT" "$PRODUCT_DEBLOAT" "$SYSTEM_DEBLOAT" "$SYSTEM_EXT_DEBLOAT" "$VENDOR_DEBLOAT" "$PRISM_DEBLOAT" "$OPTICS_DEBLOAT"'
@@ -495,13 +498,40 @@ EXTRACT_OS_PARTITIONS
             self.assertNotIn('dpolicy_system', effective['system'])
             self.assertNotIn('etc/dpolicy', effective['vendor'])
             self.assertNotIn('system/bin/ssud', effective['system'])
-            for retained in ('system/priv-app/SCameraSDKService',
-                             'system/priv-app/sec_camerax_service',
-                             'system/priv-app/ImsLogger',
-                             'system/priv-app/EnhancedAttestationAgent',
-                             'system/priv-app/SKMSAgent',
-                             'system/priv-app/SPPPushClient'):
+            for retained in (
+                'system/priv-app/SCameraSDKService',
+                'system/priv-app/sec_camerax_service',
+                'system/priv-app/ImsLogger',
+                'system/priv-app/EnhancedAttestationAgent',
+                'system/priv-app/SKMSAgent',
+                'system/priv-app/SPPPushClient',
+                'system/app/SamsungPassAutofill_v1',
+                'system/etc/init/samsung_pass_authenticator_service.rc',
+                'system/etc/permissions/authfw.xml',
+                'system/etc/permissions/com.samsung.feature.samsungpositioning.xml',
+                'system/etc/permissions/privapp-permissions-com.samsung.android.app.updatecenter.xml',
+                'system/etc/permissions/privapp-permissions-com.samsung.android.authfw.xml',
+                'system/etc/permissions/privapp-permissions-com.samsung.android.samsungpass.xml',
+                'system/etc/permissions/privapp-permissions-com.samsung.android.samsungpositioning.xml',
+                'system/etc/permissions/privapp-permissions-com.samsung.android.spayfw.xml',
+                'system/etc/permissions/privapp-permissions-com.samsung.oda.service.xml',
+                'system/etc/permissions/privapp-permissions-com.wssyncmldm.xml',
+                'system/etc/sysconfig/preinstalled-packages-com.samsung.android.spayfw.xml',
+                'system/etc/sysconfig/samsungauthframework.xml',
+                'system/etc/sysconfig/samsungpassapp.xml',
+                'system/priv-app/AppUpdateCenter',
+                'system/priv-app/AuthFramework',
+                'system/priv-app/FotaAgent',
+                'system/priv-app/OdaService',
+                'system/priv-app/PaymentFramework',
+                'system/priv-app/SamsungPass',
+                'system/priv-app/SamsungPositioning',
+                'system/priv-app/SVoiceIME',
+            ):
                 self.assertNotIn(retained, effective['system'])
+            for retained in ('overlay/SoftapOverlay6GHz', 'overlay/SoftapOverlayDualAp',
+                             'overlay/SoftapOverlayOWE'):
+                self.assertNotIn(retained, effective['product'])
 
             profile = validate_profile(load_profile('beyond2lte'))
             merged = plan(['\n'.join((lists[index], *profile[partition]))
@@ -515,7 +545,10 @@ EXTRACT_OS_PARTITIONS
             self.assertIn('system/priv-app/MyGalaxyService', merged['system'])
             self.assertIn('system/app/DsmsAPK', merged['system'])
             self.assertIn('system/app/Cameralyzer', merged['system'])
-            self.assertFalse(any(path.startswith('system/etc/init/') for path in profile['system']))
+            self.assertEqual(
+                [path for path in profile['system'] if path.startswith('system/etc/init/')],
+                ['system/etc/init/digitalkey_init_ble_tss2.rc'],
+            )
             self.assertEqual(profile['vendor'], [])
             profile_document = load_profile('beyond2lte')
             profile_document['entries'][0]['path'] = 'system/app/UnreviewedComponent'
@@ -586,7 +619,7 @@ EXTRACT_OS_PARTITIONS
             result = subprocess.run(['python3', str(workspace / 'integration/debloat.py'), *arguments],
                                     check=False, capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertIn('1/32 target-profile paths present', result.stdout)
+            self.assertIn('1/73 target-profile paths present', result.stdout)
             report = json.loads(report_path.read_text())
             self.assertEqual(report['target_model'], 'SM-G975F')
             self.assertEqual(report['inventory']['present_entries'], 1)
