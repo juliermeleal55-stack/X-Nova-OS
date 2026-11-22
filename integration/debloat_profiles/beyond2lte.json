@@ -1,0 +1,84 @@
+{
+  "schema_version": 1,
+  "target_model": "SM-G975F",
+  "target_codename": "beyond2lte",
+  "profile": "optional-apps-and-telemetry",
+  "source_reference": "reference/cross-audit/artisan_current/unica/debloat.sh",
+  "policy": "This additional target-scoped profile removes only listed optional apps, app metadata, and telemetry. It does not add removals of telephony, IMS, camera, biometrics, accessibility, networking, audio, framework, vendor HAL, or init services; inherited base debloat lists are reported separately.",
+  "authorization_basis": "User request to remove optional bloatware and useless services; this candidate is limited to consumer apps and telemetry and is checked against the exact target work tree before deletion.",
+  "requires_build_inventory": true,
+  "entries": [
+    {
+      "partition": "system",
+      "path": "system/app/MinusOnePage",
+      "category": "Samsung Free",
+      "reason": "Optional home-screen news/feed app."
+    },
+    {
+      "partition": "system",
+      "path": "system/app/SmartReminder",
+      "category": "Samsung Reminder",
+      "reason": "Standalone optional reminder app; this profile intentionally removes Samsung Reminder."
+    },
+    {
+      "partition": "system",
+      "path": "system/priv-app/GameHome",
+      "category": "Gaming Hub",
+      "reason": "Optional game-launcher app; does not remove graphics, input, power or game-optimization services."
+    },
+    {
+      "partition": "system",
+      "path": "system/etc/permissions/privapp-permissions-com.samsung.android.game.gamehome.xml",
+      "category": "Gaming Hub",
+      "reason": "Permission allowlist for the removed optional GameHome package."
+    },
+    {
+      "partition": "system",
+      "path": "system/priv-app/MyGalaxyService",
+      "category": "My Galaxy",
+      "reason": "Listed as an optional app in the retained Artisan reference; removes only this package directory and its separately listed app metadata."
+    },
+    {
+      "partition": "system",
+      "path": "system/etc/permissions/privapp-permissions-com.mygalaxy.service.xml",
+      "category": "My Galaxy",
+      "reason": "Permission allowlist for the removed optional MyGalaxyService package."
+    },
+    {
+      "partition": "system",
+      "path": "system/etc/sysconfig/preinstalled-packages-com.mygalaxy.service.xml",
+      "category": "My Galaxy",
+      "reason": "Preinstall metadata for the removed optional MyGalaxyService package."
+    },
+    {
+      "partition": "system",
+      "path": "system/app/DsmsAPK",
+      "category": "Samsung analytics",
+      "reason": "Optional Samsung device-survey/telemetry component; other device services are not removed by this entry."
+    },
+    {
+      "partition": "system",
+      "path": "system/priv-app/DeviceQualityAgent36",
+      "category": "Samsung analytics",
+      "reason": "Optional Samsung device-quality reporting agent."
+    },
+    {
+      "partition": "system",
+      "path": "system/etc/permissions/privapp-permissions-com.samsung.android.dqagent.xml",
+      "category": "Samsung analytics",
+      "reason": "Permission allowlist for the removed optional DeviceQualityAgent package."
+    },
+    {
+      "partition": "product",
+      "path": "app/AssistantShell",
+      "category": "Google shortcut shells",
+      "reason": "Assistant launcher/onboarding stub only; Google Play services and the installable Assistant app remain untouched."
+    },
+    {
+      "partition": "product",
+      "path": "app/BardShell",
+      "category": "Google shortcut shells",
+      "reason": "Gemini launcher/onboarding stub only; Google Play services and installable Gemini components remain untouched."
+    }
+  ]
+}

@@ -3,6 +3,8 @@
 import os
 from pathlib import Path
 import re
+from integration.debloat import load_profile, render_profile
+from integration.targets import TARGETS
 
 
 def once(text, old, new):
@@ -145,8 +147,12 @@ def debloat_workers(text):
     return result.rstrip() + '\nreturn 0\n'
 
 
-def apply(workspace, output_format=None):
-    """Patch the pinned Artisan build for the explicitly selected package format."""
+def apply(workspace, output_format=None, codename=None):
+    """Patch the pinned Artisan build for the selected package and target format."""
+    if codename is None:
+        codename = os.environ.get('TARGET_CODENAME')
+    if codename not in TARGETS:
+        raise ValueError('Unknown or unapproved target for build debloat policy')
     output_format = output_format or os.environ.get('BEYOUD_OUTPUT_FORMAT', 'twrp-zip')
     if output_format not in {'twrp-zip', 'artisan-ota'}:
         raise ValueError(f'Unsupported ROM output format: {output_format}')
@@ -173,11 +179,80 @@ def apply(workspace, output_format=None):
         if path.is_file() and (path != legacy_zip_file or output_format == 'artisan-ota'):
             content = outputs.get(path, path.read_text())
             outputs[path] = content.replace('$(nproc --all)', '${BEYOUD_JOBS:-1}').replace('$(nproc)', '${BEYOUD_JOBS:-1}')
+    module_utils = workspace / 'scripts/utils/module_utils.sh'
+    module_utils_anchor = 'source "$SRC_DIR/scripts/utils/smali_utils.sh"\n'
+    if module_utils.is_symlink() or not module_utils.is_file():
+        raise ValueError('Pinned module utility file is missing/unsafe')
+    module_utils_text = outputs.get(module_utils, module_utils.read_text())
+    delete_helper = workspace / 'integration/debloat_delete.sh'
+    if delete_helper.is_symlink() or not delete_helper.is_file():
+        raise ValueError('Safe debloat deletion helper is missing/unsafe')
+    delete_source = 'source "$SRC_DIR/integration/debloat_delete.sh"\n'
+    outputs[module_utils] = once(module_utils_text, module_utils_anchor,
+                                 module_utils_anchor + delete_source)
     debloat = workspace / 'unica/patches/debloat/customize.sh'
     anchor = 'ODM_DEBLOAT="$(sed'
-    command = 'python3 "$SRC_DIR/integration/debloat.py" "$OUT_DIR/beyoud-logs/debloat-plan.json"'
+    command = ('python3 "$SRC_DIR/integration/debloat.py" "$OUT_DIR/beyoud-logs/debloat-plan.json" '
+               '--workspace "$SRC_DIR" --work-dir "$WORK_DIR" --target-codename "$TARGET_CODENAME"')
     for partition in ('ODM', 'PRODUCT', 'SYSTEM', 'SYSTEM_EXT', 'VENDOR', 'PRISM', 'OPTICS'):
         command += f' "${{{partition}_DEBLOAT:-}}"'
     outputs[debloat] = debloat_workers(once(debloat.read_text(), anchor, command + ' || exit 1\n\n' + anchor))
+    target_config = workspace / 'target' / codename / 'config.sh'
+    if target_config.is_symlink() or not target_config.is_file():
+        raise ValueError('Target config required for debloat policy')
+    target_config_text = target_config.read_text()
+    target_model = TARGETS[codename]['model']
+    if (f'TARGET_CODENAME="{codename}"' not in target_config_text
+            or not re.search(r'^TARGET_ASSERT_MODEL=\([^\n]*"' + re.escape(target_model) + r'"',
+                             target_config_text, re.MULTILINE)):
+        raise ValueError('Debloat policy differs from the selected target config')
+    if codename == 'beyond2lte':
+        staged_profile = workspace / 'integration/debloat_profiles/beyond2lte.json'
+        source_profile = Path(__file__).resolve().parents[1] / 'integration/debloat_profiles/beyond2lte.json'
+        if staged_profile.is_symlink():
+            raise ValueError('Staged beyond2lte debloat profile is a symlink')
+        load_profile('beyond2lte', staged_profile if staged_profile.exists() else source_profile)
+        profile_data = source_profile.read_bytes()
+        if staged_profile.exists():
+            if staged_profile.is_symlink() or not staged_profile.is_file():
+                raise ValueError('Staged beyond2lte debloat profile is unsafe')
+            if staged_profile.read_bytes() != profile_data:
+                raise ValueError('Staged beyond2lte debloat profile differs from the reviewed source')
+        else:
+            staged_profile.parent.mkdir(parents=True, exist_ok=True)
+            staged_profile.write_bytes(profile_data)
+        profile = load_profile('beyond2lte', staged_profile)
+        reference_source = Path(__file__).resolve().parents[1] / profile['source_reference']
+        staged_reference = workspace / profile['source_reference']
+        if reference_source.is_symlink() or not reference_source.is_file():
+            raise ValueError('Pinned Artisan debloat reference is missing/unsafe')
+        for ancestor in reversed(staged_reference.parents):
+            if ancestor == workspace:
+                continue
+            if ancestor.exists() or ancestor.is_symlink():
+                if ancestor.is_symlink() or not ancestor.is_dir():
+                    raise ValueError('Staged Artisan debloat reference directory is unsafe')
+        staged_reference.parent.mkdir(parents=True, exist_ok=True)
+        if staged_reference.is_symlink():
+            raise ValueError('Staged Artisan debloat reference is a symlink')
+        if staged_reference.exists():
+            if not staged_reference.is_file() or staged_reference.read_bytes() != reference_source.read_bytes():
+                raise ValueError('Staged Artisan debloat reference differs from its pinned source')
+        else:
+            staged_reference.write_bytes(reference_source.read_bytes())
+        target_root = workspace / 'target'
+        target_dir = target_root / 'beyond2lte'
+        recipe = target_dir / 'debloat.sh'
+        if any(path.is_symlink() or not path.is_dir() for path in (target_root, target_dir)):
+            raise ValueError('Missing/unsafe beyond2lte target directory for debloat recipe')
+        if recipe.exists() or recipe.is_symlink():
+            if recipe.is_symlink() or not recipe.is_file() or recipe.read_text() != render_profile(profile):
+                raise ValueError('Refusing to overwrite an existing beyond2lte debloat recipe')
+        else:
+            recipe.write_text(render_profile(profile), encoding='utf-8')
+    elif codename == 'beyond1lte':
+        target_recipe = workspace / 'target/beyond2lte/debloat.sh'
+        if target_recipe.exists() or target_recipe.is_symlink():
+            raise ValueError('Refusing cross-target target-specific debloat recipe bleed')
     for path, content in outputs.items():
         path.write_text(content)

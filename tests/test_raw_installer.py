@@ -2,6 +2,7 @@
 import hashlib
 import io
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -84,6 +85,11 @@ set_progress() { printf 'progress %s\\n' "$*" >> "$log"; }
                 self.assertNotIn(b'run_program', entry)
                 self.assertIn('images/dtb.img', archive.namelist())
                 self.assertNotIn('images/recovery.img', archive.namelist())
+                for record in records:
+                    self.assertEqual(
+                        archive.getinfo(f"images/{record['name']}.img").compress_type,
+                        zipfile.ZIP_STORED,
+                    )
                 update = archive.getinfo('META-INF/com/google/android/update-binary')
                 self.assertTrue((update.external_attr >> 16) & 0o111)
                 self.assertEqual(archive.read('installer/zip64-probe.txt'), b'XNOVA_RAW_V1\n')
@@ -259,6 +265,15 @@ set_progress() { printf 'progress %s\\n' "$*" >> "$log"; }
                 self.assertEqual(sizes['partition_profile_caps'], {})
                 self.assertEqual(sizes['partition_structure'], [])
                 self.assertFalse(sizes['physical_layout_verified'])
+                self.assertEqual(sizes['image_zip_compression'], 'deflate-level-1')
+                self.assertGreater(report['image_zip_saved_bytes'], 0)
+                self.assertEqual(report['image_zip_bytes'], sum(item['zip_bytes'] for item in report['image_zip_images']))
+                self.assertEqual(report['image_payload_bytes'], sum(item['raw_bytes'] for item in report['image_zip_images']))
+                for record in records:
+                    info = archive.getinfo(f"images/{record['name']}.img")
+                    self.assertEqual(info.compress_type, zipfile.ZIP_DEFLATED)
+                    self.assertEqual(sizes['image_zip_size_bytes'][record['name']], info.compress_size)
+                    self.assertEqual(archive.read(info.filename), (images / info.filename.removeprefix('images/')).read_bytes())
                 credits = archive.read(builder.S10PLUS_CREDITS_ENTRY).decode()
                 self.assertIn('SM-G975F / beyond2lte', credits)
                 self.assertIn('not** import or activate', credits)
@@ -278,6 +293,73 @@ set_progress() { printf 'progress %s\\n' "$*" >> "$log"; }
             self.assertNotIn('mkfs', guard)
             self.assertNotIn('resize2fs', guard)
             subprocess.run(['sh', '-n'], input=guard, text=True, check=True)
+
+            stage = root / 's10plus-decompression-stage'
+            stage.mkdir()
+            with zipfile.ZipFile(output) as archive:
+                (stage / 'manifest.tsv').write_bytes(archive.read('installer/manifest.tsv'))
+            extraction = self.shell(root, output, stage, 'validate_manifest\ncheck_staging_space\nstage_images\n')
+            self.assertEqual(extraction.returncode, 0, extraction.stderr)
+            for record in records:
+                self.assertEqual((stage / f"{record['name']}.img").read_bytes(),
+                                 (images / f"{record['name']}.img").read_bytes())
+
+    def test_s10plus_large_images_compress_and_report_per_image_zip_bytes(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            images = root / 'images'
+            images.mkdir()
+            image_payload_bytes = 0
+            for name in builder.ORDER:
+                if name not in builder.REQUIRED:
+                    continue
+                if name in {'boot', 'init_boot', 'vendor_boot'}:
+                    header = b'ANDROID!'
+                elif name in {'dtb', 'dtbo'}:
+                    header = builder.DT_TABLE_MAGIC
+                else:
+                    header = b''
+                if name == 'boot':
+                    payload = header + os.urandom(1024 * 1024)
+                else:
+                    payload = header + bytes(16 * 1024 * 1024)
+                (images / f'{name}.img').write_bytes(payload)
+                image_payload_bytes += len(payload)
+            model, codename = 'SM-G975F', 'beyond2lte'
+            receipt = root / 'raw-proof.json'
+            receipt.write_text(json.dumps({
+                'schema_version': 1,
+                'format': 'raw-images-only-v1',
+                'status': 'images-built-and-host-verified',
+                'target_model': model,
+                'target_codename': codename,
+                'partition_layout': 'content-sized',
+                'partition_profile_caps': {},
+                'partition_structure': [],
+                'firmware_lock_sha256': 'a' * 64,
+                'build': {'target_model': model, 'target_codename': codename},
+            }))
+            output = root / 'compressed.zip'
+            with patch.object(builder, 'verify_image'), patch.object(builder, 'verify_raw_bundle', return_value={'images': []}):
+                builder.build(images, output, receipt=receipt,
+                              expected_model=model, expected_codename=codename)
+                report = builder.verify_package(
+                    output, expected_model=model, expected_codename=codename,
+                    images=images, raw_receipt=receipt,
+                )
+            self.assertGreater(report['image_zip_saved_bytes'], 0)
+            self.assertEqual(report['image_payload_bytes'], image_payload_bytes)
+            self.assertLess(report['image_zip_bytes'], report['image_payload_bytes'] // 20)
+            with zipfile.ZipFile(output) as archive:
+                sizes = json.loads(archive.read('REQUIRED-IMAGE-SIZES.json'))
+                self.assertEqual(
+                    sizes['image_zip_size_bytes'],
+                    {item['name']: item['zip_bytes'] for item in report['image_zip_images']},
+                )
+                for name in builder.REQUIRED:
+                    info = archive.getinfo(f'images/{name}.img')
+                    self.assertEqual(info.compress_type, zipfile.ZIP_DEFLATED)
+                    self.assertEqual(archive.read(info.filename), (images / f'{name}.img').read_bytes())
 
     def test_hash_failure_stops_during_staging_before_writes(self):
         with tempfile.TemporaryDirectory() as directory:

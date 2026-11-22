@@ -63,6 +63,17 @@ class TWRPPackageTests(unittest.TestCase):
 
     @staticmethod
     def zip_report(package, model='SM-G973F', codename='beyond1lte'):
+        compressed = (model, codename) == ('SM-G975F', 'beyond2lte')
+        compression = 'deflate-level-1' if compressed else 'stored'
+        raw_bytes = 2 if compressed else 1
+        zip_bytes = 1
+        image_zip_images = [
+            {'name': name, 'raw_bytes': raw_bytes, 'zip_bytes': zip_bytes,
+             'saved_bytes': raw_bytes - zip_bytes, 'compression': compression}
+            for name in ('system', 'vendor', 'product', 'dtb', 'dtbo', 'boot')
+        ]
+        image_payload_bytes = raw_bytes * len(image_zip_images)
+        image_zip_bytes = zip_bytes * len(image_zip_images)
         return {
             'status': 'twrp-rom-zip-host-verified',
             'package': package.name,
@@ -72,6 +83,11 @@ class TWRPPackageTests(unittest.TestCase):
             'target_codename': codename,
             'images': ['system', 'vendor', 'product', 'dtb', 'dtbo', 'boot'],
             'image_count': 6,
+            'image_zip_images': image_zip_images,
+            'image_payload_bytes': image_payload_bytes,
+            'image_zip_bytes': image_zip_bytes,
+            'image_zip_saved_bytes': image_payload_bytes - image_zip_bytes,
+            'package_overhead_bytes': package.stat().st_size - image_zip_bytes,
             'recovery_included': False,
             'recovery_modified': False,
             'hardware_validated': False,
@@ -105,12 +121,16 @@ class TWRPPackageTests(unittest.TestCase):
 
             self.assertEqual(result['status'], 'twrp-rom-zip-host-verified')
             self.assertEqual(verified['images'], report['images'])
+            self.assertEqual(len(verified['image_zip_images']), 6)
+            self.assertEqual(verified['image_zip_images'][0]['compression'], 'stored')
             self.assertFalse(verified['recovery_included'])
             self.assertFalse(verified['hardware_validated'])
             zip_dir = root / twrp_package.OUTPUT_ROOT / self.CODENAME
             self.assertEqual(len(list(zip_dir.glob('*.zip'))), 1)
             proof = json.loads((root / twrp_package.PROOF_ROOT / f'{self.CODENAME}.json').read_text())
+            self.assertEqual(proof['schema_version'], 2)
             self.assertEqual(proof['signature_status'], 'unsigned-test-package')
+            self.assertEqual(proof['image_zip_images'], result['image_zip_images'])
             self.assertFalse(proof['recovery_modified'])
 
     def test_s10plus_g975f_target_is_exact_and_uses_its_own_package_name(self):
@@ -157,6 +177,8 @@ class TWRPPackageTests(unittest.TestCase):
             self.assertEqual(result['partition_layout'], 'content-sized')
             self.assertEqual(result['partition_structure'], [])
             self.assertFalse(result['hardware_validated'])
+            self.assertGreater(result['image_zip_saved_bytes'], 0)
+            self.assertEqual(result['image_zip_images'][0]['compression'], 'deflate-level-1')
             package = Path(result['package'])
             self.assertIn('SM-G975F', package.name)
             self.assertIn('CUSTOM-REPARTITION-REQUIRED', package.name)

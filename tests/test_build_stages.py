@@ -1,3 +1,4 @@
+import hashlib
 import importlib.util
 import io
 import json
@@ -11,7 +12,7 @@ import unittest
 from unittest.mock import patch
 from integration import build
 from integration.build_policy import bound_workers, partition_policy, stream_lz4, zip_policy
-from integration.debloat import PARTITIONS, plan
+from integration.debloat import PARTITIONS, inventory, load_profile, plan, validate_profile
 from integration.kernel_budget import bounded
 from integration.package_inputs import capture, identifier, retire, check_image
 from integration.firmware_check import inspect as inspect_firmware
@@ -143,11 +144,25 @@ class StageTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             shutil.copytree(ROOT / 'reference/build', root, dirs_exist_ok=True)
+            shutil.copytree(ROOT / 'integration', root / 'integration', dirs_exist_ok=True)
             prepare.patch_downloader(root)
             prepare.patch_firmware_lookup(root)
             prepare.patch_parallel_builds(root)
             prepare.patch_sequential_firmwares(root)
-            prepare.apply_build_policy(root, output_format='twrp-zip')
+            target_root = root / 'target'
+            target_root.mkdir()
+            (target_root / 'beyond1lte').mkdir()
+            (target_root / 'beyond2lte').mkdir()
+            (target_root / 'beyond1lte/config.sh').write_text(
+                'TARGET_CODENAME="beyond1lte"\nTARGET_ASSERT_MODEL=("SM-G973F" "SM-G973N")\n')
+            prepare.apply_build_policy(root, output_format='twrp-zip', codename='beyond1lte')
+            debloat_recipe = (root / 'unica/patches/debloat/customize.sh').read_text()
+            self.assertIn('--workspace "$SRC_DIR"', debloat_recipe)
+            self.assertIn('--work-dir "$WORK_DIR"', debloat_recipe)
+            self.assertIn('--target-codename "$TARGET_CODENAME"', debloat_recipe)
+            module_utils = root / 'scripts/utils/module_utils.sh'
+            self.assertIn('source "$SRC_DIR/integration/debloat_delete.sh"', module_utils.read_text())
+            self.assertFalse((target_root / 'beyond2lte/debloat.sh').exists())
             for path in root.rglob('*.sh'):
                 subprocess.run(['bash', '-n', str(path)], check=True)
             text = (root / 'scripts/extract_fw.sh').read_text()
@@ -158,12 +173,83 @@ class StageTests(unittest.TestCase):
             self.assertNotIn('BEYOUD_COMPRESS_PARTITION', (root / 'scripts/internal/build_flashable_zip.sh').read_text())
             self.assertIn('set -o pipefail', (root / 'scripts/utils/firmware_utils.sh').read_text())
 
+    def test_beyond2lte_build_policy_stages_only_its_evidence_backed_profile(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            workspace = Path(temporary)
+            shutil.copytree(ROOT / 'reference/build', workspace, dirs_exist_ok=True)
+            shutil.copytree(ROOT / 'integration', workspace / 'integration', dirs_exist_ok=True)
+            target_dir = workspace / 'target/beyond2lte'
+            target_dir.mkdir(parents=True)
+            (workspace / 'target/beyond1lte').mkdir()
+            (target_dir / 'config.sh').write_text(
+                'TARGET_CODENAME="beyond2lte"\nTARGET_ASSERT_MODEL=("SM-G975F" "SM-G975N")\n')
+            prepare.patch_parallel_builds(workspace)
+            prepare.apply_build_policy(workspace, output_format='twrp-zip', codename='beyond2lte')
+            profile = workspace / 'integration/debloat_profiles/beyond2lte.json'
+            recipe = target_dir / 'debloat.sh'
+            evidence = workspace / 'reference/cross-audit/artisan_current/unica/debloat.sh'
+            self.assertTrue(recipe.is_file())
+            self.assertEqual(len(json.loads(profile.read_text())['entries']), 12)
+            self.assertTrue(evidence.is_file())
+            self.assertEqual(evidence.read_bytes(),
+                             (ROOT / 'reference/cross-audit/artisan_current/unica/debloat.sh').read_bytes())
+            self.assertIn('system/priv-app/GameHome', recipe.read_text())
+            self.assertIn('system/app/MinusOnePage', recipe.read_text())
+            self.assertIn('app/BardShell', recipe.read_text())
+            subprocess.run(['bash', '-n', str(recipe)], check=True)
+            self.assertFalse((workspace / 'target/beyond1lte/debloat.sh').exists())
+
+    def test_delete_from_work_dir_is_partition_scoped_and_symlink_safe(self):
+        helper = ROOT / 'integration/debloat_delete.sh'
+        subprocess.run(['bash', '-n', str(helper)], check=True)
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            work = root / 'work_dir'
+            app = work / 'system/system/app'
+            app.mkdir(parents=True)
+            optional = app / 'OptionalApp'
+            optional.mkdir()
+            (optional / 'app.apk').write_bytes(b'optional')
+            outside = root / 'outside'
+            outside.mkdir()
+            payload = outside / 'keep.txt'
+            payload.write_text('must not be followed or removed')
+            (app / 'Jump').symlink_to(outside, target_is_directory=True)
+            environment = dict(os.environ, WORK_DIR=str(work))
+
+            def delete(partition, path):
+                return subprocess.run(
+                    ['bash', '-c', 'source "$1"; DELETE_FROM_WORK_DIR "$2" "$3"',
+                     'test', str(helper), partition, path],
+                    env=environment, capture_output=True, text=True,
+                )
+
+            removed = delete('system', 'system/app/OptionalApp')
+            self.assertEqual(removed.returncode, 0, removed.stderr)
+            self.assertFalse(optional.exists())
+            escaped = delete('system', 'system/app/Jump/keep.txt')
+            self.assertNotEqual(escaped.returncode, 0)
+            self.assertTrue(payload.is_file())
+            invalid = delete('system', '../outside/keep.txt')
+            self.assertNotEqual(invalid.returncode, 0)
+            self.assertTrue(payload.is_file())
+            final_link = delete('system', 'system/app/Jump')
+            self.assertEqual(final_link.returncode, 0, final_link.stderr)
+            self.assertFalse((app / 'Jump').is_symlink())
+            self.assertTrue(payload.is_file())
+
     def test_artisan_ota_policy_transforms_the_legacy_builder_with_safe_static_payloads(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             shutil.copytree(ROOT / 'reference/build', root, dirs_exist_ok=True)
+            shutil.copytree(ROOT / 'integration', root / 'integration', dirs_exist_ok=True)
             prepare.patch_parallel_builds(root)
-            prepare.apply_build_policy(root, output_format='artisan-ota')
+            (root / 'target').mkdir()
+            (root / 'target/beyond1lte').mkdir()
+            (root / 'target/beyond2lte').mkdir()
+            (root / 'target/beyond1lte/config.sh').write_text(
+                'TARGET_CODENAME="beyond1lte"\nTARGET_ASSERT_MODEL=("SM-G973F" "SM-G973N")\n')
+            prepare.apply_build_policy(root, output_format='artisan-ota', codename='beyond1lte')
             script_path = root / 'scripts/internal/build_flashable_zip.sh'
             script = script_path.read_text()
             self.assertIn('BEYOUD_COMPRESS_PARTITION', script)
@@ -382,4 +468,92 @@ EXTRACT_OS_PARTITIONS
         command = 'SOURCE_IS_ESIM_SUPPORTED=true; TARGET_IS_ESIM_SUPPORTED=false; source "$1"; source "$2"; printf "%s\\0" "$ODM_DEBLOAT" "$PRODUCT_DEBLOAT" "$SYSTEM_DEBLOAT" "$SYSTEM_EXT_DEBLOAT" "$VENDOR_DEBLOAT" "$PRISM_DEBLOAT" "$OPTICS_DEBLOAT"'
         result = subprocess.run(['bash', '-c', command, 'test', str(source), str(platform)], check=True, capture_output=True)
         lists = result.stdout.decode().split('\0')[:-1]
-        self.assertGreater(sum(map(len, plan(lists).values())), 0)
+        effective = plan(lists)
+        self.assertGreater(sum(map(len, effective.values())), 0)
+        profile = validate_profile(load_profile('beyond2lte'))
+        merged = plan(['\n'.join((lists[index], *profile[partition]))
+                       for index, partition in enumerate(PARTITIONS)])
+        self.assertIn('system/app/MinusOnePage', merged['system'])
+        self.assertIn('system/priv-app/GameHome', merged['system'])
+        self.assertIn('app/AssistantShell', merged['product'])
+        self.assertIn('app/BardShell', merged['product'])
+        self.assertIn('system/priv-app/DeviceQualityAgent36', merged['system'])
+        self.assertIn('system/app/SmartReminder', merged['system'])
+        self.assertIn('system/priv-app/MyGalaxyService', merged['system'])
+        self.assertIn('system/app/DsmsAPK', merged['system'])
+        self.assertFalse(any(path.startswith('system/etc/init/') for path in profile['system']))
+        self.assertEqual(profile['vendor'], [])
+        profile_document = load_profile('beyond2lte')
+        profile_document['entries'][0]['path'] = 'system/app/UnreviewedComponent'
+        with self.assertRaisesRegex(ValueError, 'lacks retained Artisan reference evidence'):
+            validate_profile(profile_document)
+
+    def test_debloat_inventory_reports_real_bytes_without_following_symlinks(self):
+        profile = validate_profile(load_profile('beyond2lte'))
+        with tempfile.TemporaryDirectory() as temporary:
+            work = Path(temporary) / 'out/target/beyond2lte/work_dir'
+            minus_one = work / 'system/system/app/MinusOnePage'
+            assistant = work / 'product/app/AssistantShell'
+            minus_one.mkdir(parents=True)
+            assistant.mkdir(parents=True)
+            (minus_one / 'feed.apk').write_bytes(b'a' * 123)
+            (assistant / 'shortcut.apk').write_bytes(b'b' * 47)
+            actual = inventory(work, profile)
+            self.assertEqual(actual['present_entries'], 2)
+            self.assertEqual(actual['missing_entries'], actual['planned_entries'] - 2)
+            self.assertEqual(actual['estimated_bytes_reclaimed'], 170)
+
+            unsafe = work / 'system/system'
+            unsafe.parent.mkdir(parents=True, exist_ok=True)
+            outside = Path(temporary) / 'outside'
+            outside.mkdir()
+            if unsafe.exists():
+                shutil.rmtree(unsafe)
+            unsafe.symlink_to(outside, target_is_directory=True)
+            with self.assertRaisesRegex(ValueError, 'traverses a symlink'):
+                inventory(work, profile)
+
+    def test_debloat_cli_checks_target_and_writes_an_inventory_report(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            workspace = Path(temporary)
+            work = workspace / 'out/target/beyond2lte/work_dir'
+            (work / 'system/system/app/MinusOnePage').mkdir(parents=True)
+            (work / 'system/system/app/MinusOnePage/feed.apk').write_bytes(b'x' * 29)
+            profile_dir = workspace / 'integration/debloat_profiles'
+            profile_dir.mkdir(parents=True)
+            profile_path = profile_dir / 'beyond2lte.json'
+            shutil.copy2(ROOT / 'integration/debloat_profiles/beyond2lte.json', profile_path)
+            profile = load_profile('beyond2lte', profile_path)
+            source_relative = profile['source_reference']
+            source_path = workspace / source_relative
+            source_path.parent.mkdir(parents=True)
+            shutil.copy2(ROOT / source_relative, source_path)
+            target_dir = workspace / 'target/beyond2lte'
+            target_dir.mkdir(parents=True)
+            from integration.debloat import render_profile
+            (target_dir / 'debloat.sh').write_text(render_profile(profile))
+            (workspace / 'BEYOUD-WORKSPACE.json').write_text(json.dumps({
+                'target': 'SM-G975F', 'codename': 'beyond2lte',
+                'debloat_policy': {
+                    'status': 'target-scoped-optional-apps-and-telemetry-profile',
+                    'target_model': 'SM-G975F', 'target_codename': 'beyond2lte',
+                    'profile': 'integration/debloat_profiles/beyond2lte.json',
+                    'profile_sha256': hashlib.sha256(profile_path.read_bytes()).hexdigest(),
+                    'source_reference': source_relative,
+                    'source_reference_sha256': hashlib.sha256(source_path.read_bytes()).hexdigest(),
+                },
+            }))
+            shutil.copy2(ROOT / 'integration/debloat.py', workspace / 'integration/debloat.py')
+            values = [''] * len(PARTITIONS)
+            values[2] = 'system/app/MinusOnePage'
+            report_path = workspace / 'out/beyoud-logs/debloat-plan.json'
+            arguments = [str(report_path), '--workspace', str(workspace), '--work-dir', str(work),
+                         '--target-codename', 'beyond2lte', *values]
+            result = subprocess.run(['python3', str(workspace / 'integration/debloat.py'), *arguments],
+                                    check=False, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn('1/12 target-profile paths present', result.stdout)
+            report = json.loads(report_path.read_text())
+            self.assertEqual(report['target_model'], 'SM-G975F')
+            self.assertEqual(report['inventory']['present_entries'], 1)
+            self.assertEqual(report['inventory']['estimated_bytes_reclaimed'], 29)

@@ -49,6 +49,8 @@ LICENSE_FILE = ROOT / 'integration/onerom/upstream/LICENSE'
 LICENSE_ENTRY = 'LICENSES/GPL-3.0-or-later.txt'
 CREDITS_ENTRY = 'CREDITS/OneROM-S10.md'
 S10PLUS_CREDITS_ENTRY = 'CREDITS/OneROM-S10Plus.md'
+S10PLUS_IMAGE_COMPRESSION = zipfile.ZIP_DEFLATED
+S10PLUS_IMAGE_COMPRESSLEVEL = 1
 TARGET_MODEL_TOKEN = b'@@TARGET_MODEL@@'
 
 
@@ -86,6 +88,12 @@ def _credits_file(model, codename):
         if path.is_file():
             return path
     raise ValueError('Retained OneROM credits/provenance file is missing')
+
+
+def _image_compression(model, codename):
+    if (model, codename) == ('SM-G975F', 'beyond2lte'):
+        return S10PLUS_IMAGE_COMPRESSION, S10PLUS_IMAGE_COMPRESSLEVEL, 'deflate-level-1'
+    return zipfile.ZIP_STORED, None, 'stored'
 
 
 def sha256(path):
@@ -368,6 +376,27 @@ def verify_package(package, *, expected_model='SM-G973F', expected_codename='bey
         } | {f"images/{record['name']}.img" for record in records}
         if set(names) != expected_entries:
             raise ValueError('TWRP ZIP has unexpected/missing installer or payload entries')
+        image_compression, _compression_level, compression_label = _image_compression(
+            expected_model, expected_codename,
+        )
+        image_zip_records = []
+        for record in records:
+            info = archive.getinfo(f"images/{record['name']}.img")
+            if info.compress_type != image_compression:
+                raise ValueError('TWRP raw image ZIP compression differs from the exact target policy')
+            if ((expected_model, expected_codename) == ('SM-G975F', 'beyond2lte')
+                    and info.compress_type != zipfile.ZIP_DEFLATED):
+                raise ValueError('S10+ raw images did not use the target ZIP compression policy')
+            image_zip_records.append({
+                'name': record['name'],
+                'raw_bytes': info.file_size,
+                'zip_bytes': info.compress_size,
+                'saved_bytes': info.file_size - info.compress_size,
+                'compression': compression_label,
+            })
+        if ((expected_model, expected_codename) == ('SM-G975F', 'beyond2lte')
+                and sum(item['saved_bytes'] for item in image_zip_records) <= 0):
+            raise ValueError('S10+ raw-image ZIP compression did not reduce total image payload size')
         update_info = archive.getinfo(UPDATE_BINARY)
         if not ((update_info.external_attr >> 16) & 0o111):
             raise ValueError('TWRP update-binary is not executable')
@@ -406,8 +435,18 @@ def verify_package(package, *, expected_model='SM-G973F', expected_codename='bey
         except (KeyError, UnicodeDecodeError, json.JSONDecodeError) as exc:
             raise ValueError('TWRP package metadata is missing or malformed') from exc
         expected_sizes = {record['name']: record['bytes'] for record in records}
-        if (sizes.get('model') != expected_model or sizes.get('codename') != expected_codename
+        required_image_fields = {
+            'model', 'codename', 'image_size_bytes', 'image_zip_size_bytes',
+            'image_zip_compression', 'physical_layout_verified', 'partition_layout', 'partition_profile_caps',
+            'partition_structure',
+        }
+        if (not required_image_fields.issubset(sizes)
+                or sizes.get('model') != expected_model or sizes.get('codename') != expected_codename
                 or sizes.get('image_size_bytes') != expected_sizes
+                or sizes.get('image_zip_size_bytes') != {
+                    item['name']: item['zip_bytes'] for item in image_zip_records
+                }
+                or sizes.get('image_zip_compression') != compression_label
                 or sizes.get('physical_layout_verified') is not False
                 or sizes.get('partition_layout') != partition_layout
                 or sizes.get('partition_profile_caps') != profile_caps
@@ -465,6 +504,11 @@ def verify_package(package, *, expected_model='SM-G973F', expected_codename='bey
         'target_codename': expected_codename,
         'images': [record['name'] for record in package_records],
         'image_count': len(package_records),
+        'image_zip_images': image_zip_records,
+        'image_zip_bytes': sum(item['zip_bytes'] for item in image_zip_records),
+        'image_payload_bytes': sum(item['raw_bytes'] for item in image_zip_records),
+        'image_zip_saved_bytes': sum(item['saved_bytes'] for item in image_zip_records),
+        'package_overhead_bytes': package.stat().st_size - sum(item['zip_bytes'] for item in image_zip_records),
         'twrp_update_binary': UPDATE_BINARY,
         'recovery_included': False,
         'recovery_modified': False,
@@ -517,15 +561,28 @@ def build(images, output, device_base=DEVICE_BASE_DEFAULT, *, receipt=None,
         with tempfile.TemporaryDirectory(prefix='xnova-twrp-host-', dir=output.parent) as temporary:
             with zipfile.ZipFile(output, 'x', compression=zipfile.ZIP_STORED, allowZip64=True) as archive:
                 created = True
+                image_compression, image_compresslevel, image_compression_label = _image_compression(
+                    expected_model, expected_codename,
+                )
                 for name in ORDER:
                     if name not in available:
                         continue
                     source = images / (name + '.img')
                     raw, record = _validate_image(name, source, temporary)
                     records.append(record)
-                    archive.write(raw, f'images/{name}.img')
+                    if image_compresslevel is None:
+                        archive.write(raw, f'images/{name}.img')
+                    else:
+                        archive.write(
+                            raw, f'images/{name}.img', compress_type=image_compression,
+                            compresslevel=image_compresslevel,
+                        )
                     if raw != source:
                         raw.unlink()
+                image_zip_size_bytes = {
+                    name: archive.getinfo(f'images/{name}.img').compress_size
+                    for name in (record['name'] for record in records)
+                }
                 manifest = ''.join(
                     f"{record['name']}\t{record['bytes']}\t{record['sha256']}\n"
                     for record in records
@@ -545,7 +602,9 @@ def build(images, output, device_base=DEVICE_BASE_DEFAULT, *, receipt=None,
                     'partition_structure': partition_structure,
                     'physical_layout_verified': False,
                     'installer': 'xnova-twrp-raw-v1-experimental',
+                    'image_zip_compression': image_compression_label,
                     'image_size_bytes': {record['name']: record['bytes'] for record in records},
+                    'image_zip_size_bytes': image_zip_size_bytes,
                 }, indent=2) + '\n')
                 if partition_layout == 'extreme-structure':
                     profile_warning = 'Selected ExtremeROM partition-name reference profile applies no fixed image-size cap at build time. '
@@ -559,6 +618,7 @@ def build(images, output, device_base=DEVICE_BASE_DEFAULT, *, receipt=None,
                     'NOT HARDWARE-VALIDATED; unsigned; not release-approved.\n'
                     'The package contains RAW partition images and an update-binary script; it does not '
                     'include or modify TWRP/recovery. TWRP must permit unsigned test packages.\n'
+                    f'Image payload bytes are unchanged after ZIP extraction; container compression is {image_compression_label}.\n'
                     'REQUIRED-IMAGE-SIZES.json lists exact image byte sizes. ' + profile_warning +
                     'A read-only installer guard checks declared target paths, actual image capacities and '
                     'mount state before any write, and aborts on failure. This does not verify the physical '

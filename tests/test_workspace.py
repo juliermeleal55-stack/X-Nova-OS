@@ -150,6 +150,18 @@ class WorkspaceTests(unittest.TestCase):
             self.assertTrue((workspace / 'manifests/onerom.json').is_file())
             self.assertTrue((workspace / 'integration/twrp_zip_builder.py').is_file())
             self.assertTrue((workspace / 'integration/onerom/CREDITS-S10PLUS.md').is_file())
+            self.assertEqual(marker['debloat_policy']['target_model'], 'SM-G975F')
+            self.assertEqual(marker['debloat_policy']['entry_count'], 12)
+            self.assertEqual(
+                marker['debloat_policy']['source_reference'],
+                'reference/cross-audit/artisan_current/unica/debloat.sh',
+            )
+            self.assertTrue((workspace / marker['debloat_policy']['source_reference']).is_file())
+            debloat_recipe = (workspace / 'target/beyond2lte/debloat.sh').read_text()
+            self.assertIn('system/priv-app/GameHome', debloat_recipe)
+            self.assertIn('system/app/MinusOnePage', debloat_recipe)
+            self.assertIn('app/BardShell', debloat_recipe)
+            self.assertNotIn('system/etc/init/', debloat_recipe)
             self.assertIn('0.1.0-alpha1', (workspace / 'unica/configs/version.sh').read_text())
             self.assertIn('TARGET_ASSERT_MODEL=("SM-G975F")', target.read_text())
             self.assertIn('TARGET_SUPER_PARTITION_SIZE=0', target.read_text())

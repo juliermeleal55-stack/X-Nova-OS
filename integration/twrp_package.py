@@ -128,7 +128,7 @@ def verify_workspace(workspace):
     )
     receipt = json.loads(proof_path.read_text())
     expected_receipt = {
-        'schema_version': 1,
+        'schema_version': 2,
         'format': 'twrp-rom-zip-v1',
         'status': 'host-verified-not-hardware-validated',
         'target_model': model,
@@ -146,6 +146,7 @@ def verify_workspace(workspace):
         'hardware_validated': False,
         'release_published': False,
         'images': raw_report['images'],
+        'image_zip_images': zip_report['image_zip_images'],
     }
     for key, value in expected_receipt.items():
         if receipt.get(key) != value:
@@ -161,6 +162,11 @@ def verify_workspace(workspace):
         'package_sha256': zip_report['sha256'],
         'images': zip_report['images'],
         'image_count': zip_report['image_count'],
+        'image_zip_images': zip_report['image_zip_images'],
+        'image_payload_bytes': zip_report['image_payload_bytes'],
+        'image_zip_bytes': zip_report['image_zip_bytes'],
+        'image_zip_saved_bytes': zip_report['image_zip_saved_bytes'],
+        'package_overhead_bytes': zip_report['package_overhead_bytes'],
         'recovery_included': False,
         'recovery_modified': False,
         'hardware_validated': False,
@@ -237,7 +243,7 @@ def build_workspace(workspace):
             images=raw_dir, raw_receipt=raw_receipt,
         )
         proof = {
-            'schema_version': 1,
+            'schema_version': 2,
             'format': 'twrp-rom-zip-v1',
             'status': 'host-verified-not-hardware-validated',
             'target_model': model,
@@ -256,6 +262,7 @@ def build_workspace(workspace):
             'release_published': False,
             'images': report['images'],
             'image_records': records,
+            'image_zip_images': report['image_zip_images'],
             'installer_entrypoint': 'META-INF/com/google/android/update-binary',
             'signature_status': 'unsigned-test-package',
         }
@@ -280,6 +287,19 @@ def main():
         print(f'TWRP ROM ZIP build stopped: {exc}', file=sys.stderr)
         return 1
     print(json.dumps(report, indent=2), flush=True)
+    if os.environ.get('GITHUB_ACTIONS') == 'true':
+        package_summary = (
+            f'{report["package_bytes"]} bytes total; image payloads '
+            f'{report["image_payload_bytes"]} raw / {report["image_zip_bytes"]} ZIP bytes; '
+            f'{report["image_zip_saved_bytes"]} bytes saved in image entries'
+        )
+        print(f'::notice title=TWRP-Package-Size::{package_summary}')
+        for image in report['image_zip_images']:
+            print(
+                f'::notice title=Image-Size-{image["name"]}::'
+                f'{image["raw_bytes"]} raw bytes; {image["zip_bytes"]} ZIP bytes; '
+                f'{image["saved_bytes"]} bytes saved'
+            )
     return 0
 
 

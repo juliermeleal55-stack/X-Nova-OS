@@ -19,6 +19,7 @@ from integration.runtime_paths import install as install_runtime_paths
 from integration.onerom.install import install as install_onerom
 from integration.onerom_port import import_onerom_sources
 from integration.s10_compat import install as install_s10_compat
+from integration.debloat import load_profile as load_debloat_profile, render_profile as render_debloat_profile
 
 ROOT = Path(__file__).resolve().parents[1]
 BASE_COMMIT = '5638a7f66cdf8bc9dd43f087a96f7dfa4f9e6954'
@@ -259,6 +260,56 @@ def install_s10plus_kernel_builder(workspace):
     }
 
 
+def install_s10plus_debloat(workspace):
+    """Install the reviewed optional-app/telemetry-only profile for G975F."""
+    workspace = Path(workspace).resolve(strict=True)
+    target_root = workspace / 'target'
+    target_dir = target_root / 'beyond2lte'
+    profile_path = workspace / 'integration/debloat_profiles/beyond2lte.json'
+    destination = target_dir / 'debloat.sh'
+    if any(path.is_symlink() or not path.is_dir() for path in (target_root, target_dir)):
+        raise ValueError('Missing/unsafe beyond2lte directory for target debloat profile')
+    if profile_path.is_symlink() or not profile_path.is_file():
+        raise ValueError('Staged beyond2lte debloat profile is missing/unsafe')
+    if destination.exists() or destination.is_symlink():
+        raise ValueError('Refusing to overwrite existing beyond2lte debloat recipe')
+    profile = load_debloat_profile('beyond2lte', profile_path)
+    source_reference = profile['source_reference']
+    source_path = ROOT / source_reference
+    staged_source = workspace / source_reference
+    if source_path.is_symlink() or not source_path.is_file():
+        raise ValueError('Pinned Artisan debloat reference is missing/unsafe')
+    for ancestor in reversed(staged_source.parents):
+        if ancestor == workspace:
+            continue
+        if ancestor.exists() or ancestor.is_symlink():
+            if ancestor.is_symlink() or not ancestor.is_dir():
+                raise ValueError('Staged Artisan debloat reference directory is unsafe')
+    staged_source.parent.mkdir(parents=True, exist_ok=True)
+    if staged_source.is_symlink():
+        raise ValueError('Staged Artisan debloat reference is a symlink')
+    if staged_source.exists():
+        if not staged_source.is_file() or staged_source.read_bytes() != source_path.read_bytes():
+            raise ValueError('Staged Artisan debloat reference differs from its pinned source')
+    else:
+        staged_source.write_bytes(source_path.read_bytes())
+    rendered = render_debloat_profile(profile)
+    destination.write_text(rendered, encoding='utf-8')
+    return {
+        'status': 'target-scoped-optional-apps-and-telemetry-profile',
+        'target_model': 'SM-G975F',
+        'target_codename': 'beyond2lte',
+        'profile': str(profile_path.relative_to(workspace)),
+        'profile_sha256': hashlib.sha256(profile_path.read_bytes()).hexdigest(),
+        'source_reference': source_reference,
+        'source_reference_sha256': hashlib.sha256(staged_source.read_bytes()).hexdigest(),
+        'recipe_sha256': hashlib.sha256(rendered.encode()).hexdigest(),
+        'entry_count': len(profile['entries']),
+        'categories': sorted({entry['category'] for entry in profile['entries']}),
+        'profile_adds_no_core_service_removals': True,
+    }
+
+
 def disable_s10plus_postinstall(workspace):
     """Exclude the unaudited historical e2fsck/resize2fs hook from S10+ OTA ZIPs."""
     workspace = Path(workspace).resolve(strict=True)
@@ -314,9 +365,11 @@ def apply_overlay(workspace, codename=DEFAULT_TARGET):
     if codename == 'beyond1lte':
         kernel_build = install_s10_kernel_builder(workspace)
         postinstall_policy = None
+        debloat_policy = None
     else:
         kernel_build = install_s10plus_kernel_builder(workspace)
         postinstall_policy = disable_s10plus_postinstall(workspace)
+        debloat_policy = install_s10plus_debloat(workspace)
     patch_downloader(workspace)
     patch_firmware_lookup(workspace)
     patch_parallel_builds(workspace)
@@ -324,7 +377,7 @@ def apply_overlay(workspace, codename=DEFAULT_TARGET):
     install_framework(workspace)
     install_preflight(workspace)
     install_runtime_paths(workspace)
-    apply_build_policy(workspace, output_format=output_format)
+    apply_build_policy(workspace, output_format=output_format, codename=codename)
     if codename == 'beyond1lte':
         s10_compatibility = install_s10_compat(workspace, codename)
         onerom = {
@@ -365,6 +418,7 @@ def apply_overlay(workspace, codename=DEFAULT_TARGET):
         's10_compatibility': s10_compatibility,
         'kernel_build': kernel_build,
         'postinstall_policy': postinstall_policy,
+        'debloat_policy': debloat_policy,
         'donor_commit': donor['commit'],
         'donor_profile': donor,
         'tooling_source_commit': '609fa7cc738e42dedcc31ffecbe4aefc0b34d6e2',
