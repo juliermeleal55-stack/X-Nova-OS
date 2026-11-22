@@ -260,9 +260,157 @@ def install_s10plus_kernel_builder(workspace):
     }
 
 
-def install_s10plus_debloat(workspace):
-    """Install the reviewed optional-app/telemetry-only profile for G975F."""
+
+def sanitize_s10plus_inherited_debloat(workspace):
+    """Keep hardware, carrier, security and core connectivity dependencies on G975F."""
     workspace = Path(workspace).resolve(strict=True)
+    generic = workspace / 'unica/debloat.sh'
+    platform = workspace / 'platform/exynos9820/debloat.sh'
+    for path in (generic, platform):
+        if path.is_symlink() or not path.is_file():
+            raise ValueError(f'Missing/unsafe inherited S10+ debloat source: {path}')
+
+    generic_text = generic.read_text(encoding='utf-8')
+    platform_text = platform.read_text(encoding='utf-8')
+
+    def replace_once(text, old, new, label):
+        if text.count(old) != 1:
+            raise ValueError(f'Unexpected pinned S10+ debloat section: {label}')
+        return text.replace(old, new, 1)
+
+    def keep_entry(text, entry):
+        needle = f'\n{entry}\n'
+        if text.count(needle) != 1:
+            raise ValueError(f'Unexpected pinned S10+ debloat entry: {entry}')
+        return text.replace(needle, '\n', 1)
+
+    defex = '''# Samsung Defex policy
+SYSTEM_DEBLOAT+="
+dpolicy_system
+"
+VENDOR_DEBLOAT+="
+etc/dpolicy
+"
+'''
+    sim_unlock = '''# Samsung SIM Unlock
+SYSTEM_DEBLOAT+="
+system/bin/ssud
+system/etc/init/ssu_r13sxxx.rc
+system/etc/init/ssu.rc
+system/etc/permissions/privapp-permissions-com.samsung.ssu.xml
+system/etc/sysconfig/samsungsimunlock.xml
+system/lib64/android.security.securekeygeneration-ndk.so
+system/lib64/vendor.samsung.hardware.security.ssu-V1-ndk.so
+system/lib64/libssu_keystore2.so
+system/priv-app/SsuService
+"
+'''
+    generic_text = replace_once(
+        generic_text, defex,
+        '# Samsung Defex policy is retained for kernel security.\n',
+        'Samsung Defex policy',
+    )
+    generic_text = replace_once(
+        generic_text, sim_unlock,
+        '# Samsung SIM unlock stack is retained for network compatibility.\n',
+        'Samsung SIM Unlock',
+    )
+
+    retained_entries = (
+        'system/app/CarrierDefaultApp',
+        'system/app/ccinfo',
+        'system/app/Fast',
+        'system/app/MDMApp',
+        'system/app/Rampart',
+        'system/app/SamsungTTSVoice_en_US_l03',
+        'system/app/SamsungTTSVoice_pt_BR_f00',
+        'system/app/SamsungTTS',
+        'system/app/SimAppDialog',
+        'system/app/UniversalMDMClient',
+        'system/app/WifiGuider',
+        'system/etc/default-permissions/default-permissions-com.sec.spp.push.xml',
+        'system/etc/permissions/privapp-permissions-com.sec.bcservice.xml',
+        'system/etc/permissions/privapp-permissions-com.sec.imslogger.xml',
+        'system/etc/permissions/privapp-permissions-com.sec.spp.push.xml',
+        'system/etc/permissions/privapp-permissions-com.skms.android.agent.xml',
+        'system/etc/sysconfig/samsungpushservice.xml',
+        'system/etc/PF_TA',
+        'system/priv-app/BCService',
+        'system/priv-app/CpAgent',
+        'system/priv-app/EnhancedAttestationAgent',
+        'system/priv-app/ImsLogger',
+        'system/priv-app/SKMSAgent',
+        'system/priv-app/SPPPushClient',
+    )
+    for entry in retained_entries:
+        generic_text = keep_entry(generic_text, entry)
+
+    prism = '''PRISM_DEBLOAT+="
+app
+etc
+HWRDB
+preload
+priv-app
+sipdb
+"
+'''
+    optics = '''OPTICS_DEBLOAT+="
+configs
+"
+'''
+    generic_text = replace_once(
+        generic_text, prism,
+        '# Keep PRISM contents: carrier/CSC data is device- and region-sensitive.\nPRISM_DEBLOAT=""\n',
+        'PRISM partition deletion',
+    )
+    generic_text = replace_once(
+        generic_text, optics,
+        '# Keep OPTICS configs: panel and camera calibration data is hardware-specific.\nOPTICS_DEBLOAT=""\n',
+        'OPTICS calibration deletion',
+    )
+
+    camera = '''# Camera SDK
+SYSTEM_DEBLOAT+="
+system/etc/default-permissions/default-permissions-com.samsung.android.globalpostprocmgr.xml
+system/etc/default-permissions/default-permissions-com.samsung.petservice.xml
+system/etc/default-permissions/default-permissions-com.samsung.videoscan.xml
+system/etc/permissions/cameraservice.xml
+system/etc/permissions/privapp-permissions-com.samsung.android.globalpostprocmgr.xml
+system/etc/permissions/privapp-permissions-com.samsung.petservice.xml
+system/etc/permissions/privapp-permissions-com.samsung.videoscan.xml
+system/etc/permissions/sec_camerax_impl.xml
+system/etc/permissions/sec_camerax_service.xml
+system/framework/sec_camerax_impl.jar
+system/framework/scamera_sep.jar
+system/priv-app/GlobalPostProcMgr
+system/priv-app/PetService
+system/priv-app/SCameraSDKService
+system/priv-app/sec_camerax_service
+system/priv-app/VideoScan
+"
+'''
+    platform_text = replace_once(
+        platform_text, camera,
+        '# Camera SDK is retained; do not remove Samsung camera services or libraries.\n',
+        'Exynos 9820 Camera SDK',
+    )
+
+    generic.write_text(generic_text, encoding='utf-8')
+    platform.write_text(platform_text, encoding='utf-8')
+    return {
+        'status': 'hardware-aware-inherited-debloat',
+        'retained_generic_paths': list(retained_entries),
+        'retained_partitions': ['prism', 'optics'],
+        'camera_sdk_retained': True,
+        'defex_retained': True,
+        'sim_unlock_retained': True,
+    }
+
+
+def install_s10plus_debloat(workspace):
+    """Install the G975F profile and harden inherited device-specific debloat lists."""
+    workspace = Path(workspace).resolve(strict=True)
+    inherited_policy = sanitize_s10plus_inherited_debloat(workspace)
     target_root = workspace / 'target'
     target_dir = target_root / 'beyond2lte'
     profile_path = workspace / 'integration/debloat_profiles/beyond2lte.json'
@@ -307,6 +455,7 @@ def install_s10plus_debloat(workspace):
         'entry_count': len(profile['entries']),
         'categories': sorted({entry['category'] for entry in profile['entries']}),
         'profile_adds_no_core_service_removals': True,
+        'inherited_policy': inherited_policy,
     }
 
 

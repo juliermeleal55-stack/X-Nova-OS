@@ -4,8 +4,8 @@
   "target_codename": "beyond2lte",
   "profile": "optional-apps-and-telemetry",
   "source_reference": "reference/cross-audit/artisan_current/unica/debloat.sh",
-  "policy": "This additional target-scoped profile removes only listed optional apps, app metadata, and telemetry. It does not add removals of telephony, IMS, camera, biometrics, accessibility, networking, audio, framework, vendor HAL, or init services; inherited base debloat lists are reported separately.",
-  "authorization_basis": "User request to remove optional bloatware and useless services; this candidate is limited to consumer apps and telemetry and is checked against the exact target work tree before deletion.",
+  "policy": "This additional target-scoped profile removes only optional consumer apps, factory diagnostics, app metadata, and telemetry. It does not remove telephony, IMS, camera, biometrics, accessibility, networking, audio, framework, vendor HAL, or init services. The inherited donor list is separately hardened for SM-G975F: camera SDK, SIM unlock, Defex, Knox/key-attestation, IMS support, PRISM carrier data, and OPTICS hardware calibration are retained.",
+  "authorization_basis": "User request to remove optional bloatware and telemetry from the SM-G975F/beyond2lte candidate. Each entry is evidence-backed by the retained Artisan debloat reference; the exact target work tree is inventoried before deletion. Hardware, carrier, security, and core connectivity components are explicitly preserved.",
   "requires_build_inventory": true,
   "entries": [
     {
@@ -79,6 +79,132 @@
       "path": "app/BardShell",
       "category": "Google shortcut shells",
       "reason": "Gemini launcher/onboarding stub only; Google Play services and installable Gemini components remain untouched."
+    },
+    {
+      "partition": "system",
+      "path": "system/app/Cameralyzer",
+      "category": "Factory diagnostics",
+      "reason": "Factory camera analysis utility; not the runtime camera application or camera SDK."
+    },
+    {
+      "partition": "system",
+      "path": "system/app/FactoryAirCommandManager",
+      "category": "Factory diagnostics",
+      "reason": "Factory-only Air Command test utility."
+    },
+    {
+      "partition": "system",
+      "path": "system/app/FactoryCameraFB",
+      "category": "Factory diagnostics",
+      "reason": "Factory camera test application; runtime camera services and SDK are retained separately."
+    },
+    {
+      "partition": "system",
+      "path": "system/app/HMT",
+      "category": "Factory diagnostics",
+      "reason": "Factory hardware-module test utility."
+    },
+    {
+      "partition": "system",
+      "path": "system/app/WlanTest",
+      "category": "Factory diagnostics",
+      "reason": "Factory Wi-Fi test application; Wi-Fi framework, HAL, and connectivity services remain."
+    },
+    {
+      "partition": "system",
+      "path": "system/etc/default-permissions/default-permissions-com.sec.factory.cameralyzer.xml",
+      "category": "Factory diagnostics",
+      "reason": "Default permissions for the removed factory-only Cameralyzer utility."
+    },
+    {
+      "partition": "system",
+      "path": "system/etc/permissions/privapp-permissions-com.samsung.android.providers.factory.xml",
+      "category": "Factory diagnostics",
+      "reason": "Privileged permission allowlist for the removed factory test provider."
+    },
+    {
+      "partition": "system",
+      "path": "system/etc/permissions/privapp-permissions-com.sec.facatfunction.xml",
+      "category": "Factory diagnostics",
+      "reason": "Privileged permission allowlist for the removed factory test function."
+    },
+    {
+      "partition": "system",
+      "path": "system/priv-app/FacAtFunction",
+      "category": "Factory diagnostics",
+      "reason": "Factory-only test function; not a runtime hardware abstraction layer."
+    },
+    {
+      "partition": "system",
+      "path": "system/priv-app/FactoryTestProvider",
+      "category": "Factory diagnostics",
+      "reason": "Factory-only test provider; no sensor, camera, or connectivity HAL is removed."
+    },
+    {
+      "partition": "system",
+      "path": "system/preload",
+      "category": "Preloaded app bundles",
+      "reason": "Optional PDP/preload app payload directory identified in the retained Artisan debloat source."
+    },
+    {
+      "partition": "system",
+      "path": "system/etc/default-permissions/default-permissions-com.sec.android.mimage.avatarstickers.xml",
+      "category": "AR Emoji",
+      "reason": "Default permissions for the optional Avatar Emoji package."
+    },
+    {
+      "partition": "system",
+      "path": "system/etc/permissions/privapp-permissions-com.sec.android.mimage.avatarstickers.xml",
+      "category": "AR Emoji",
+      "reason": "Privileged permission allowlist for the optional Avatar Emoji package."
+    },
+    {
+      "partition": "system",
+      "path": "system/etc/permissions/signature-permissions-com.sec.android.mimage.avatarstickers.xml",
+      "category": "AR Emoji",
+      "reason": "Signature permission declaration for the optional Avatar Emoji package."
+    },
+    {
+      "partition": "system",
+      "path": "system/priv-app/AvatarEmojiSticker",
+      "category": "AR Emoji",
+      "reason": "Optional avatar sticker editor; Samsung camera SDK remains untouched."
+    },
+    {
+      "partition": "system",
+      "path": "system/etc/permissions/signature-permissions-com.samsung.android.offline.languagemodel.xml",
+      "category": "Offline language stub",
+      "reason": "Signature permissions for the optional offline language-model stub."
+    },
+    {
+      "partition": "system",
+      "path": "system/priv-app/OfflineLanguageModel_stub",
+      "category": "Offline language stub",
+      "reason": "Optional offline language-model installer stub; core language/accessibility services are retained."
+    },
+    {
+      "partition": "system",
+      "path": "system/etc/default-permissions/default-permissions-com.samsung.android.visualars.xml",
+      "category": "Smart Touch Call",
+      "reason": "Default permissions for the optional Smart Touch Call feature."
+    },
+    {
+      "partition": "system",
+      "path": "system/etc/permissions/privapp-permissions-com.samsung.android.visualars.xml",
+      "category": "Smart Touch Call",
+      "reason": "Privileged permission allowlist for the optional Smart Touch Call feature."
+    },
+    {
+      "partition": "system",
+      "path": "system/priv-app/SmartTouchCall",
+      "category": "Smart Touch Call",
+      "reason": "Optional visual call assistant, not part of telephony or IMS registration."
+    },
+    {
+      "partition": "system",
+      "path": "system/hidden/SmartTutor",
+      "category": "Samsung support",
+      "reason": "Optional remote support package; no device-management or Knox framework is removed."
     }
   ]
 }

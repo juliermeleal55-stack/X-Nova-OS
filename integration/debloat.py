@@ -157,7 +157,7 @@ def render_profile(profile):
         by_partition_category[item['partition']].setdefault(item['category'], []).append(item['path'])
     lines = [
         '# Generated from integration/debloat_profiles/beyond2lte.json; do not edit in the workspace.',
-        '# Optional user apps and telemetry only. Core device services are intentionally preserved.',
+        '# Optional consumer apps, factory utilities and telemetry only. Core device services are preserved.',
         '',
     ]
     for partition in PARTITIONS:

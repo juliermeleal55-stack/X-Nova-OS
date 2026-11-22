@@ -183,19 +183,27 @@ class StageTests(unittest.TestCase):
             (workspace / 'target/beyond1lte').mkdir()
             (target_dir / 'config.sh').write_text(
                 'TARGET_CODENAME="beyond2lte"\nTARGET_ASSERT_MODEL=("SM-G975F" "SM-G975N")\n')
+            (workspace / 'platform/exynos9820').mkdir(parents=True, exist_ok=True)
+            shutil.copy2(ROOT / 'reference/artisan-s10/platform/exynos9820/debloat.sh',
+                         workspace / 'platform/exynos9820/debloat.sh')
+            inherited_policy = prepare.install_s10plus_debloat(workspace)
+            self.assertTrue(inherited_policy['inherited_policy']['camera_sdk_retained'])
             prepare.patch_parallel_builds(workspace)
             prepare.apply_build_policy(workspace, output_format='twrp-zip', codename='beyond2lte')
             profile = workspace / 'integration/debloat_profiles/beyond2lte.json'
             recipe = target_dir / 'debloat.sh'
             evidence = workspace / 'reference/cross-audit/artisan_current/unica/debloat.sh'
             self.assertTrue(recipe.is_file())
-            self.assertEqual(len(json.loads(profile.read_text())['entries']), 12)
+            self.assertEqual(len(json.loads(profile.read_text())['entries']), 33)
             self.assertTrue(evidence.is_file())
             self.assertEqual(evidence.read_bytes(),
                              (ROOT / 'reference/cross-audit/artisan_current/unica/debloat.sh').read_bytes())
             self.assertIn('system/priv-app/GameHome', recipe.read_text())
             self.assertIn('system/app/MinusOnePage', recipe.read_text())
             self.assertIn('app/BardShell', recipe.read_text())
+            self.assertIn('system/app/Cameralyzer', recipe.read_text())
+            self.assertIn('system/priv-app/AvatarEmojiSticker', recipe.read_text())
+            self.assertIn('system/priv-app/SmartTouchCall', recipe.read_text())
             subprocess.run(['bash', '-n', str(recipe)], check=True)
             self.assertFalse((workspace / 'target/beyond1lte/debloat.sh').exists())
 
@@ -462,31 +470,57 @@ EXTRACT_OS_PARTITIONS
         values[2] = 'system/priv-app/PetService\nsystem/priv-app/PetService\n'
         self.assertEqual(plan(values)['system'], ['system/priv-app/PetService'])
 
-    def test_effective_historical_debloat_plan_is_allowed(self):
-        source = ROOT / 'reference/build/unica/debloat.sh'
-        platform = ROOT / 'reference/artisan-s10/platform/exynos9820/debloat.sh'
-        command = 'SOURCE_IS_ESIM_SUPPORTED=true; TARGET_IS_ESIM_SUPPORTED=false; source "$1"; source "$2"; printf "%s\\0" "$ODM_DEBLOAT" "$PRODUCT_DEBLOAT" "$SYSTEM_DEBLOAT" "$SYSTEM_EXT_DEBLOAT" "$VENDOR_DEBLOAT" "$PRISM_DEBLOAT" "$OPTICS_DEBLOAT"'
-        result = subprocess.run(['bash', '-c', command, 'test', str(source), str(platform)], check=True, capture_output=True)
-        lists = result.stdout.decode().split('\0')[:-1]
-        effective = plan(lists)
-        self.assertGreater(sum(map(len, effective.values())), 0)
-        profile = validate_profile(load_profile('beyond2lte'))
-        merged = plan(['\n'.join((lists[index], *profile[partition]))
-                       for index, partition in enumerate(PARTITIONS)])
-        self.assertIn('system/app/MinusOnePage', merged['system'])
-        self.assertIn('system/priv-app/GameHome', merged['system'])
-        self.assertIn('app/AssistantShell', merged['product'])
-        self.assertIn('app/BardShell', merged['product'])
-        self.assertIn('system/priv-app/DeviceQualityAgent36', merged['system'])
-        self.assertIn('system/app/SmartReminder', merged['system'])
-        self.assertIn('system/priv-app/MyGalaxyService', merged['system'])
-        self.assertIn('system/app/DsmsAPK', merged['system'])
-        self.assertFalse(any(path.startswith('system/etc/init/') for path in profile['system']))
-        self.assertEqual(profile['vendor'], [])
-        profile_document = load_profile('beyond2lte')
-        profile_document['entries'][0]['path'] = 'system/app/UnreviewedComponent'
-        with self.assertRaisesRegex(ValueError, 'lacks retained Artisan reference evidence'):
-            validate_profile(profile_document)
+    def test_effective_s10plus_debloat_plan_preserves_hardware_and_core_services(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            workspace = Path(temporary)
+            (workspace / 'unica').mkdir()
+            (workspace / 'platform/exynos9820').mkdir(parents=True)
+            shutil.copy2(ROOT / 'reference/build/unica/debloat.sh', workspace / 'unica/debloat.sh')
+            shutil.copy2(ROOT / 'reference/artisan-s10/platform/exynos9820/debloat.sh',
+                         workspace / 'platform/exynos9820/debloat.sh')
+            policy = prepare.sanitize_s10plus_inherited_debloat(workspace)
+            self.assertTrue(policy['camera_sdk_retained'])
+            self.assertTrue(policy['defex_retained'])
+            self.assertTrue(policy['sim_unlock_retained'])
+            source = workspace / 'unica/debloat.sh'
+            platform = workspace / 'platform/exynos9820/debloat.sh'
+            command = 'SOURCE_IS_ESIM_SUPPORTED=true; TARGET_IS_ESIM_SUPPORTED=false; source "$1"; source "$2"; printf "%s\\0" "$ODM_DEBLOAT" "$PRODUCT_DEBLOAT" "$SYSTEM_DEBLOAT" "$SYSTEM_EXT_DEBLOAT" "$VENDOR_DEBLOAT" "$PRISM_DEBLOAT" "$OPTICS_DEBLOAT"'
+            result = subprocess.run(['bash', '-c', command, 'test', str(source), str(platform)],
+                                    check=True, capture_output=True)
+            lists = result.stdout.decode().split('\0')[:-1]
+            effective = plan(lists)
+            self.assertGreater(sum(map(len, effective.values())), 0)
+            self.assertEqual(effective['prism'], [])
+            self.assertEqual(effective['optics'], [])
+            self.assertNotIn('dpolicy_system', effective['system'])
+            self.assertNotIn('etc/dpolicy', effective['vendor'])
+            self.assertNotIn('system/bin/ssud', effective['system'])
+            for retained in ('system/priv-app/SCameraSDKService',
+                             'system/priv-app/sec_camerax_service',
+                             'system/priv-app/ImsLogger',
+                             'system/priv-app/EnhancedAttestationAgent',
+                             'system/priv-app/SKMSAgent',
+                             'system/priv-app/SPPPushClient'):
+                self.assertNotIn(retained, effective['system'])
+
+            profile = validate_profile(load_profile('beyond2lte'))
+            merged = plan(['\n'.join((lists[index], *profile[partition]))
+                           for index, partition in enumerate(PARTITIONS)])
+            self.assertIn('system/app/MinusOnePage', merged['system'])
+            self.assertIn('system/priv-app/GameHome', merged['system'])
+            self.assertIn('app/AssistantShell', merged['product'])
+            self.assertIn('app/BardShell', merged['product'])
+            self.assertIn('system/priv-app/DeviceQualityAgent36', merged['system'])
+            self.assertIn('system/app/SmartReminder', merged['system'])
+            self.assertIn('system/priv-app/MyGalaxyService', merged['system'])
+            self.assertIn('system/app/DsmsAPK', merged['system'])
+            self.assertIn('system/app/Cameralyzer', merged['system'])
+            self.assertFalse(any(path.startswith('system/etc/init/') for path in profile['system']))
+            self.assertEqual(profile['vendor'], [])
+            profile_document = load_profile('beyond2lte')
+            profile_document['entries'][0]['path'] = 'system/app/UnreviewedComponent'
+            with self.assertRaisesRegex(ValueError, 'lacks retained Artisan reference evidence'):
+                validate_profile(profile_document)
 
     def test_debloat_inventory_reports_real_bytes_without_following_symlinks(self):
         profile = validate_profile(load_profile('beyond2lte'))
@@ -552,7 +586,7 @@ EXTRACT_OS_PARTITIONS
             result = subprocess.run(['python3', str(workspace / 'integration/debloat.py'), *arguments],
                                     check=False, capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertIn('1/12 target-profile paths present', result.stdout)
+            self.assertIn('1/33 target-profile paths present', result.stdout)
             report = json.loads(report_path.read_text())
             self.assertEqual(report['target_model'], 'SM-G975F')
             self.assertEqual(report['inventory']['present_entries'], 1)
