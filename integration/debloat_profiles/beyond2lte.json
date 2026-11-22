@@ -4,8 +4,8 @@
   "target_codename": "beyond2lte",
   "profile": "optional-apps-and-telemetry",
   "source_reference": "reference/cross-audit/artisan_current/unica/debloat.sh",
-  "policy": "This additional target-scoped profile removes only optional consumer apps, factory diagnostics, app metadata, and telemetry. It does not remove telephony, IMS, camera, biometrics, accessibility, networking, audio, framework, vendor HAL, or init services. The inherited donor list is separately hardened for SM-G975F: camera SDK, SIM unlock, Defex, Knox/key-attestation, IMS support, PRISM carrier data, and OPTICS hardware calibration are retained.",
-  "authorization_basis": "User request to remove optional bloatware and telemetry from the SM-G975F/beyond2lte candidate. Each entry is evidence-backed by the retained Artisan debloat reference; the exact target work tree is inventoried before deletion. Hardware, carrier, security, and core connectivity components are explicitly preserved.",
+  "policy": "Aggressive SM-G975F/beyond2lte debloat: remove optional consumer apps, assistant packages, social-media preload, recommendations, factory diagnostics, analytics, optional geofence and automotive digital-key components. Preserve telephony/IMS, camera runtime and SDK, biometrics, accessibility, core audio/network/Bluetooth, Knox/Defex/key-attestation, SIM unlock, firmware update, Samsung authentication/Pass, payment framework, carrier data, display/camera calibration, framework/HAL/init services.",
+  "authorization_basis": "User explicitly requested a more aggressive debloat for SM-G975F/beyond2lte. Every added path is listed in the retained Artisan debloat reference; exact workspace inventory is required before removal. Shared authentication, payment framework, firmware update, carrier, security and hardware components remain protected.",
   "requires_build_inventory": true,
   "entries": [
     {
@@ -199,6 +199,252 @@
       "path": "system/hidden/SmartTutor",
       "category": "Samsung support",
       "reason": "Optional remote support package; no device-management or Knox framework is removed."
+    },
+    {
+      "partition": "system",
+      "path": "system/app/MAPSAgent",
+      "category": "App recommendations",
+      "reason": "Optional Samsung app-recommendation agent."
+    },
+    {
+      "partition": "product",
+      "path": "app/Gmail2",
+      "category": "Google apps",
+      "reason": "Preinstalled Gmail app; users can install it later if wanted."
+    },
+    {
+      "partition": "product",
+      "path": "app/DuoStub",
+      "category": "Google apps",
+      "reason": "Legacy Google Duo installer stub."
+    },
+    {
+      "partition": "product",
+      "path": "app/Maps",
+      "category": "Google apps",
+      "reason": "Preinstalled Google Maps app; navigation framework and location services remain."
+    },
+    {
+      "partition": "system",
+      "path": "system/app/PlayAutoInstallConfig",
+      "category": "Google preload",
+      "reason": "Optional Google Play auto-install configuration."
+    },
+    {
+      "partition": "system",
+      "path": "system/etc/permissions/signature-permissions-com.sec.android.app.kidshome.xml",
+      "category": "Samsung Kids",
+      "reason": "Signature permission declaration for the optional Samsung Kids installer."
+    },
+    {
+      "partition": "system",
+      "path": "system/app/KidsHome_Installer",
+      "category": "Samsung Kids",
+      "reason": "Optional Samsung Kids installer."
+    },
+    {
+      "partition": "system",
+      "path": "system/priv-app/Bixby",
+      "category": "Bixby",
+      "reason": "Optional Bixby assistant package; core voice/accessibility services remain."
+    },
+    {
+      "partition": "system",
+      "path": "system/app/BixbyWakeup",
+      "category": "Bixby",
+      "reason": "Optional Bixby wake-up package."
+    },
+    {
+      "partition": "system",
+      "path": "system/etc/preferred-apps/com.samsung.android.bixby.agent.xml",
+      "category": "Bixby",
+      "reason": "Preferred-app metadata for the removed Bixby package."
+    },
+    {
+      "partition": "system",
+      "path": "system/etc/permissions/privapp-permissions-com.samsung.android.bixby.agent.xml",
+      "category": "Bixby",
+      "reason": "Privileged permission allowlist for Bixby."
+    },
+    {
+      "partition": "system",
+      "path": "system/etc/permissions/privapp-permissions-com.samsung.android.bixby.wakeup.xml",
+      "category": "Bixby",
+      "reason": "Privileged permission allowlist for Bixby wake-up."
+    },
+    {
+      "partition": "system",
+      "path": "system/etc/permissions/signature-permissions-com.samsung.android.bixby.agent.xml",
+      "category": "Bixby",
+      "reason": "Signature permission declaration for Bixby."
+    },
+    {
+      "partition": "system",
+      "path": "system/priv-app/YourPhone_P1_5",
+      "category": "Microsoft apps",
+      "reason": "Full Link to Windows package; no Windows connectivity framework is removed."
+    },
+    {
+      "partition": "system",
+      "path": "system/app/FBAppManager_NS",
+      "category": "Meta apps",
+      "reason": "Optional Meta/Facebook app manager."
+    },
+    {
+      "partition": "system",
+      "path": "system/etc/default-permissions/default-permissions-meta.xml",
+      "category": "Meta apps",
+      "reason": "Default permissions for optional Meta packages."
+    },
+    {
+      "partition": "system",
+      "path": "system/etc/permissions/privapp-permissions-meta.xml",
+      "category": "Meta apps",
+      "reason": "Privileged permission allowlist for optional Meta packages."
+    },
+    {
+      "partition": "system",
+      "path": "system/etc/sysconfig/meta-hiddenapi-package-allowlist.xml",
+      "category": "Meta apps",
+      "reason": "Hidden API allowlist for optional Meta packages."
+    },
+    {
+      "partition": "system",
+      "path": "system/priv-app/FBInstaller_NS",
+      "category": "Meta apps",
+      "reason": "Optional Meta/Facebook installer."
+    },
+    {
+      "partition": "system",
+      "path": "system/priv-app/FBServices",
+      "category": "Meta apps",
+      "reason": "Optional Meta background service package."
+    },
+    {
+      "partition": "system",
+      "path": "system/etc/permissions/privapp-permissions-com.microsoft.skydrive.xml",
+      "category": "Microsoft apps",
+      "reason": "Permission allowlist for Samsung OneDrive integration."
+    },
+    {
+      "partition": "system",
+      "path": "system/priv-app/OneDrive_Samsung_v3",
+      "category": "Microsoft apps",
+      "reason": "Optional preinstalled OneDrive client."
+    },
+    {
+      "partition": "system",
+      "path": "system/etc/permissions/privapp-permissions-com.sec.android.diagmonagent.xml",
+      "category": "Samsung analytics",
+      "reason": "Permission allowlist for optional diagnostic reporting."
+    },
+    {
+      "partition": "system",
+      "path": "system/etc/permissions/privapp-permissions-com.sec.android.soagent.xml",
+      "category": "Samsung analytics",
+      "reason": "Permission allowlist for optional software/quality reporting."
+    },
+    {
+      "partition": "system",
+      "path": "system/priv-app/DiagMonAgent95",
+      "category": "Samsung analytics",
+      "reason": "Optional diagnostic monitoring agent."
+    },
+    {
+      "partition": "system",
+      "path": "system/priv-app/SOAgent76",
+      "category": "Samsung analytics",
+      "reason": "Optional software/quality reporting agent."
+    },
+    {
+      "partition": "system",
+      "path": "system/priv-app/OMCAgent5",
+      "category": "App recommendations",
+      "reason": "Optional Samsung app-recommendation agent."
+    },
+    {
+      "partition": "system",
+      "path": "system/etc/permissions/com.samsung.feature.ipsgeofence.xml",
+      "category": "Samsung Visit In",
+      "reason": "Feature declaration for optional geofence/visit service."
+    },
+    {
+      "partition": "system",
+      "path": "system/etc/permissions/privapp-permissions-com.samsung.android.ipsgeofence.xml",
+      "category": "Samsung Visit In",
+      "reason": "Permission allowlist for optional geofence/visit service."
+    },
+    {
+      "partition": "system",
+      "path": "system/priv-app/IpsGeofence",
+      "category": "Samsung Visit In",
+      "reason": "Optional visit/geofence tracking service."
+    },
+    {
+      "partition": "system",
+      "path": "system/etc/init/digitalkey_init_ble_tss2.rc",
+      "category": "Samsung Digital Key",
+      "reason": "Optional automotive digital-key init service; Bluetooth core services remain."
+    },
+    {
+      "partition": "system",
+      "path": "system/etc/permissions/org.carconnectivity.android.digitalkey.rangingintent.xml",
+      "category": "Samsung Digital Key",
+      "reason": "Automotive digital-key ranging declaration."
+    },
+    {
+      "partition": "system",
+      "path": "system/etc/permissions/org.carconnectivity.android.digitalkey.secureelement.xml",
+      "category": "Samsung Digital Key",
+      "reason": "Automotive digital-key secure-element declaration."
+    },
+    {
+      "partition": "system",
+      "path": "system/etc/permissions/privapp-permissions-com.samsung.android.carkey.xml",
+      "category": "Samsung Digital Key",
+      "reason": "Permission allowlist for optional automotive key service."
+    },
+    {
+      "partition": "system",
+      "path": "system/etc/permissions/privapp-permissions-com.samsung.android.dkey.xml",
+      "category": "Samsung Digital Key",
+      "reason": "Permission allowlist for optional digital-key service."
+    },
+    {
+      "partition": "system",
+      "path": "system/etc/sysconfig/digitalkey.xml",
+      "category": "Samsung Digital Key",
+      "reason": "System configuration for optional automotive digital key."
+    },
+    {
+      "partition": "system",
+      "path": "system/etc/sysconfig/preinstalled-packages-com.samsung.android.dkey.xml",
+      "category": "Samsung Digital Key",
+      "reason": "Preinstall metadata for optional digital-key package."
+    },
+    {
+      "partition": "system",
+      "path": "system/priv-app/DigitalKey",
+      "category": "Samsung Digital Key",
+      "reason": "Optional automotive digital-key application."
+    },
+    {
+      "partition": "system",
+      "path": "system/priv-app/SamsungCarKeyFw",
+      "category": "Samsung Digital Key",
+      "reason": "Optional automotive key framework; Android Bluetooth stack remains."
+    },
+    {
+      "partition": "product",
+      "path": "app/YouTube",
+      "category": "Google apps",
+      "reason": "Preinstalled YouTube app; media framework remains."
+    },
+    {
+      "partition": "product",
+      "path": "app/Chrome64",
+      "category": "Google apps",
+      "reason": "Preinstalled Chrome browser; WebView remains untouched."
     }
   ]
 }
