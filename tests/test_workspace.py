@@ -119,6 +119,11 @@ class WorkspaceTests(unittest.TestCase):
             original = 'TARGET_CODENAME="beyond2lte"\nTARGET_ASSERT_MODEL=("SM-G975F" "SM-G975N")\nTARGET_EXTRA_FIRMWARES=("")\nTARGET_OS_FILE_SYSTEM="ext4"\nTARGET_SUPER_PARTITION_SIZE=0\n'
             target.write_text(original)
             (workspace / 'unica/configs').mkdir(parents=True)
+            (workspace / 'unica/debloat.sh').write_bytes(
+                (ROOT / 'reference/build/unica/debloat.sh').read_bytes())
+            (workspace / 'platform/exynos9820').mkdir(parents=True, exist_ok=True)
+            (workspace / 'platform/exynos9820/debloat.sh').write_bytes(
+                (ROOT / 'reference/artisan-s10/platform/exynos9820/debloat.sh').read_bytes())
             (workspace / 'unica/configs/version.sh').write_text('ROM_VERSION="3.1.1"\n')
             from test_smart_download import LEGACY
             (workspace / 'scripts').mkdir()
@@ -151,7 +156,7 @@ class WorkspaceTests(unittest.TestCase):
             self.assertTrue((workspace / 'integration/twrp_zip_builder.py').is_file())
             self.assertTrue((workspace / 'integration/onerom/CREDITS-S10PLUS.md').is_file())
             self.assertEqual(marker['debloat_policy']['target_model'], 'SM-G975F')
-            self.assertEqual(marker['debloat_policy']['entry_count'], 12)
+            self.assertEqual(marker['debloat_policy']['entry_count'], 32)
             self.assertEqual(
                 marker['debloat_policy']['source_reference'],
                 'reference/cross-audit/artisan_current/unica/debloat.sh',

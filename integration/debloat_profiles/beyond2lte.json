@@ -142,12 +142,6 @@
     },
     {
       "partition": "system",
-      "path": "system/preload",
-      "category": "Preloaded app bundles",
-      "reason": "Optional PDP/preload app payload directory identified in the retained Artisan debloat source."
-    },
-    {
-      "partition": "system",
       "path": "system/etc/default-permissions/default-permissions-com.sec.android.mimage.avatarstickers.xml",
       "category": "AR Emoji",
       "reason": "Default permissions for the optional Avatar Emoji package."

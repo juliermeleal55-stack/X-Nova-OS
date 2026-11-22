@@ -194,7 +194,7 @@ class StageTests(unittest.TestCase):
             recipe = target_dir / 'debloat.sh'
             evidence = workspace / 'reference/cross-audit/artisan_current/unica/debloat.sh'
             self.assertTrue(recipe.is_file())
-            self.assertEqual(len(json.loads(profile.read_text())['entries']), 33)
+            self.assertEqual(len(json.loads(profile.read_text())['entries']), 32)
             self.assertTrue(evidence.is_file())
             self.assertEqual(evidence.read_bytes(),
                              (ROOT / 'reference/cross-audit/artisan_current/unica/debloat.sh').read_bytes())
@@ -586,7 +586,7 @@ EXTRACT_OS_PARTITIONS
             result = subprocess.run(['python3', str(workspace / 'integration/debloat.py'), *arguments],
                                     check=False, capture_output=True, text=True)
             self.assertEqual(result.returncode, 0, result.stderr)
-            self.assertIn('1/33 target-profile paths present', result.stdout)
+            self.assertIn('1/32 target-profile paths present', result.stdout)
             report = json.loads(report_path.read_text())
             self.assertEqual(report['target_model'], 'SM-G975F')
             self.assertEqual(report['inventory']['present_entries'], 1)
