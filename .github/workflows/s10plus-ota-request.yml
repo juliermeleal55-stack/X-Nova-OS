@@ -3,11 +3,12 @@
 # Use the Artisan beyond2lte target assets/kernel hook; do not copy OneROM patches explicitly scoped to beyond1lte.
 # No fixed image-size caps or automatic partition/filesystem changes; TWRP checks actual image bytes against current capacities before writes.
 # The physical partition table and ArtisanROM equivalence remain unverified; output is UNTESTED.
-# Tolerated patch failures remain recorded; compile/package errors are fatal; no public release is created.
+# Strict: any patch/module failure blocks the build; no public release is created.
 # Editing this request file starts one full Actions build; newer content-sized S10+ attempts supersede stale same-target runs.
 # Build #7 stopped before packaging when Gradle could not resolve the pinned Maven Publish plugin; retry unchanged inputs.
 # Build #8 built images but hit a missing target-scoped OneROM credits file; package provenance staging is now fixed.
 # Build #11: use the reviewed 73-path beyond2lte profile; inventory present candidates before deletion and report estimated reclaim plus per-image/ZIP sizes.
+# Build #12: strict run after excluding the features that fail on the S24 FE donor.
 name: Requested Galaxy S10+ SM-G975F X-NovaOS Alpha TWRP ROM ZIP build
 run-name: "X-NovaOS Alpha 3.2 - Build #${{ github.run_number }} - Attempt #${{ github.run_attempt }} - SM-G975F / beyond2lte - TWRP ROM ZIP / CONTENT-SIZED / NO FIXED SIZE CAP / UNTESTED"
 on:
@@ -25,5 +26,5 @@ jobs:
       output_format: twrp-zip
       target: beyond2lte
       diagnostic_only: false
-      experimental_patch_failures: true
+      experimental_patch_failures: false
       partition_layout: content-sized

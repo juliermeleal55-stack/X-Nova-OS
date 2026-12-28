@@ -91,9 +91,10 @@ class StageTests(unittest.TestCase):
         for workflow in (caller, s10_caller):
             self.assertIn("alpha_version: '3.2'", workflow)
             self.assertIn('diagnostic_only: false', workflow)
-            self.assertIn('experimental_patch_failures: true', workflow)
             self.assertIn('partition_layout: content-sized', workflow)
             self.assertIn('uses: ./.github/workflows/alpha.yml', workflow)
+        self.assertIn('experimental_patch_failures: true', s10_caller)
+        self.assertIn('experimental_patch_failures: false', caller)
         self.assertIn('target: beyond1lte', s10_caller)
         self.assertIn('target: beyond2lte', caller)
         self.assertIn('output_format: twrp-zip', caller)
