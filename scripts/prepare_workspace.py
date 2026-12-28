@@ -19,6 +19,7 @@ from integration.runtime_paths import install as install_runtime_paths
 from integration.onerom.install import install as install_onerom
 from integration.onerom_port import import_onerom_sources
 from integration.s10_compat import install as install_s10_compat
+from integration.donor_exclusions import install as install_donor_exclusions
 from integration.debloat import load_profile as load_debloat_profile, render_profile as render_debloat_profile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -571,6 +572,7 @@ def apply_overlay(workspace, codename=DEFAULT_TARGET):
     else:
         s10_compatibility = None
         onerom = install_onerom(workspace, codename)
+    install_donor_exclusions(workspace)
     target = workspace / 'target' / codename / 'config.sh'
     text = target.read_text()
     expected = f'TARGET_ASSERT_MODEL=("{model}" "{device["legacy_model"]}")'

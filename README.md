@@ -43,6 +43,10 @@ O ZIP de ROM dentro do Actions pode vir dentro de outro ZIP de transporte ao bai
 - **A ROM desativa a criptografia de `/data`.** Quem tiver acesso ao aparelho pode ler seus arquivos.
 - Falha no patch de assinatura bloqueia o build, mesmo no modo experimental.
 
+## Recursos fora do build
+
+Os patches abaixo falharam no doador S24 FE e foram retirados de forma explícita (`integration/donor_exclusions.py`). **Não foram portados:** resolução dinâmica WQHD/FHD/HD, ajustes HDR, recorte da câmera à direita na SystemUI, bypass ICD (KnoxPatch), país do hotspot 5 GHz, PIN de 4 dígitos com confirmação automática, overlays compactados, Google Fotos ilimitado e gestos por padrão. Nada disso foi testado em aparelho.
+
 ## Imagens incluídas
 
 Para o alvo principal, são exigidos `system.img`, `vendor.img`, `product.img`, `boot.img`, `dtb.img` e `dtbo.img`. A configuração S10 declara layout estático, ext4 e `TARGET_HAS_SYSTEM_EXT=false`, então `system_ext` é tratado dentro de `system`, não como partição separada.

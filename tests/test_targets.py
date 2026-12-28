@@ -53,6 +53,7 @@ class TargetTests(unittest.TestCase):
                  patch.object(prepare, 'install_s10_compat', return_value={'active': ['donor-sdk guard']}), \
                  patch.object(prepare, 'install_s10_kernel_builder',
                               return_value={'status': 'pinned-kernel-hook-active'}), \
+                 patch.object(prepare, 'install_donor_exclusions'), \
                  patch.object(prepare, 'install_runtime_paths'), \
                  patch.object(prepare, 'install_preflight'), \
                  patch.object(prepare, 'install_framework'), \
