@@ -16,6 +16,15 @@ from smali_patch import apply as apply_smali_patch
 from patch_review import summarize as summarize_prior_failures
 
 
+# A ROM built without these is likely not to boot: never tolerate, even experimentally.
+CRITICAL_PREFIXES = ('unica/patches/signature',)
+
+
+def is_critical(event):
+    name = event.get('patch') or event.get('module') or ''
+    return any(name == p or name.startswith(p + '/') for p in CRITICAL_PREFIXES)
+
+
 def logdir(workspace):
     return workspace / 'out/beyoud-logs'
 
@@ -102,7 +111,7 @@ def finish(workspace):
     if not events or events[0].get('kind') != 'start' or not modules or not patches:
         failures.append(dict(kind='coverage', status='failed', detail='Incomplete/empty module or patch traversal'))
     experimental = os.environ.get('BEYOUD_EXPERIMENTAL_ALLOW_PATCH_FAILURES') == '1'
-    tolerated = experimental and failures and all(e['kind'] in ('patch', 'module') for e in failures)
+    tolerated = experimental and failures and all(e['kind'] in ('patch', 'module') and not is_critical(e) for e in failures)
     report = dict(schema_version=1, status=('experimental-with-failures' if tolerated else 'blocked') if failures else 'passed',
                   experimental=experimental, boot_validated=False,
                   scope='executed conditional paths; not boot/native runtime validation',

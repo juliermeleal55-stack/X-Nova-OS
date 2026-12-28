@@ -462,6 +462,8 @@ write_images
         self.assertIn('ro.boot.em.model', entry)
         self.assertIn('BATTERY_LOW_CHARGE_FIRST', entry)
         self.assertIn('DATA_NOT_MOUNTED', entry)
+        self.assertIn('DATA_NOT_F2FS', entry)
+        self.assertLess(entry.index('DATA_NOT_F2FS'), entry.index('stage_images\n'))
         self.assertIn('DD_SELF_TEST', entry)
         self.assertIn('ZIP64_PROBE', entry)
         self.assertLess(entry.index('stage_images'), entry.index('write_images'))

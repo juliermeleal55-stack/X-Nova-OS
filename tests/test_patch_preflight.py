@@ -167,6 +167,19 @@ class ExperimentalPatchPolicyTests(unittest.TestCase):
             self.assertEqual(len(report['failures']),1)
             self.assertEqual((decoded/'A.smali').read_text(),'old\n')
 
+    def test_opt_in_never_tolerates_critical_signature_failures(self):
+        self.assertTrue(audit.is_critical(dict(patch='unica/patches/signature/0001-x.patch')))
+        self.assertTrue(audit.is_critical(dict(module='unica/patches/signature')))
+        self.assertFalse(audit.is_critical(dict(module='unica/patches/signature_other')))
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
+            root=Path(tmp);decoded=setup(root);audit.start(root)
+            bad=change(root,'bad.patch','missing','new')
+            critical=root/'unica/patches/signature/bad.patch';critical.parent.mkdir(parents=True,exist_ok=True)
+            critical.write_bytes(bad.read_bytes())
+            audit.apply(root,decoded,critical);completed_root(root)
+            with patch.dict(os.environ,BEYOUD_EXPERIMENTAL_ALLOW_PATCH_FAILURES='1'):
+                with self.assertRaises(ValueError):audit.finish(root)
+
     def test_opt_in_does_not_bypass_incomplete_traversal(self):
         with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
             root=Path(tmp);setup(root);audit.start(root)

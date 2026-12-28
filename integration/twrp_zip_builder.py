@@ -623,6 +623,8 @@ def build(images, output, device_base=DEVICE_BASE_DEFAULT, *, receipt=None,
                     'A read-only installer guard checks declared target paths, actual image capacities and '
                     'mount state before any write, and aborts on failure. This does not verify the physical '
                     'partition table or prove any repartition is installed.\n'
+                    'userdata (/data) MUST already be F2FS. Formatting it ERASES ALL DATA: back up first. '
+                    'The ROM disables userdata encryption: files can be read by anyone with access to the phone.\n'
                     'No partition resizing, repartitioning or filesystem formatting is performed. Confirm '
                     'the actual device layout independently; an image may exceed a stock partition.\n'
                     'Writes are non-atomic; interruption after the first partition write may leave the '

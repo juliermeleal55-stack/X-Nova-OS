@@ -37,6 +37,12 @@ O artefato da Alpha 3.2 é **um ZIP de ROM instalável pelo protocolo de atualiz
 
 O ZIP de ROM dentro do Actions pode vir dentro de outro ZIP de transporte ao baixar o artefato. O arquivo de ROM instalável estará dentro desse contêiner. O instalador verifica modelo, espaço/capacidade, partições desmontadas e hashes antes de gravar; ainda assim, as gravações não são atômicas e uma interrupção pode deixar o aparelho sem boot.
 
+## Antes de instalar
+
+- **`/data` precisa estar em F2FS.** O instalador recusa outro formato. Formatar **apaga todos os dados**: faça backup antes e não guarde o único ZIP no armazenamento interno.
+- **A ROM desativa a criptografia de `/data`.** Quem tiver acesso ao aparelho pode ler seus arquivos.
+- Falha no patch de assinatura bloqueia o build, mesmo no modo experimental.
+
 ## Imagens incluídas
 
 Para o alvo principal, são exigidos `system.img`, `vendor.img`, `product.img`, `boot.img`, `dtb.img` e `dtbo.img`. A configuração S10 declara layout estático, ext4 e `TARGET_HAS_SYSTEM_EXT=false`, então `system_ext` é tratado dentro de `system`, não como partição separada.

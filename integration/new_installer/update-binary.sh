@@ -13,7 +13,7 @@ log=$(mktemp /tmp/xnova-installer.XXXXXX.log) || exit 1
 ui() { printf '%s\n' "$*" >> "$log"; printf 'ui_print %s\nui_print\n' "$*" > "/proc/self/fd/$outfd"; }
 set_progress() { printf 'set_progress %s\n' "$1" > "/proc/self/fd/$outfd"; }
 fail() { ui "ERROR $*; log=$log"; exit 1; }
-for tool in cat mkdir rmdir awk tail sed unzip sha256sum dd timeout head stat df readlink mktemp mv sh sync getprop id; do
+for tool in cat mkdir rmdir rm awk tail sed unzip sha256sum dd timeout head stat df readlink mktemp mv sh sync getprop id; do
     command -v "$tool" >/dev/null 2>&1 || fail "TOOL_MISSING $tool"
 done
 [ "$(id -u)" = 0 ] || fail NOT_ROOT
@@ -22,7 +22,9 @@ battery=$(cat /sys/class/power_supply/battery/capacity) || fail BATTERY_READ
 case "$battery" in ''|*[!0-9]*) fail BATTERY_READ;; esac
 [ "$battery" -ge 30 ] || fail BATTERY_LOW_CHARGE_FIRST
 # Never stage multi-GB images on RAM/tmpfs or silently mount/decrypt userdata.
-awk '$2=="/data" && ($3=="ext4" || $3=="f2fs") {ok=1} END {exit !ok}' /proc/mounts || fail DATA_NOT_MOUNTED
+awk '$2=="/data" {type=$3} END {exit (type=="")}' /proc/mounts || fail DATA_NOT_MOUNTED
+# The ROM fstab mounts userdata as F2FS only. Refuse before writing; never format here.
+awk '$2=="/data" {type=$3} END {exit (type!="f2fs")}' /proc/mounts || fail "DATA_NOT_F2FS: back up, then format data as F2FS in TWRP (ERASES ALL DATA)"
 for path in /data /data/local /data/local/tmp; do
     [ ! -L "$path" ] || fail STAGING_SYMLINK
     [ -d "$path" ] || mkdir "$path" || fail STAGING_PARENT
@@ -30,7 +32,10 @@ for path in /data /data/local /data/local/tmp; do
 stage=$(mktemp -d /data/local/tmp/xnova-stage.XXXXXX) || fail STAGING_CREATE
 lock=/tmp/xnova-installer.lock
 mkdir "$lock" || fail ANOTHER_INSTALLER_OR_STALE_LOCK
-trap 'code=$?; rmdir "$lock" 2>/dev/null || :; if [ "$code" -ne 0 ]; then ui "FAILED: preserve $log and $stage; device may be partially written if write phase started"; fi' EXIT
+writing=0
+# Before any partition write, staged copies are disposable; afterwards keep them for recovery.
+drop_staged() { rm -f "$stage"/*.img "$stage"/*.partial; }
+trap 'code=$?; [ "$code" -eq 0 ] || [ "$writing" -ne 0 ] || drop_staged; rmdir "$lock" 2>/dev/null || :; if [ "$code" -ne 0 ]; then ui "FAILED: preserve $log and $stage; device may be partially written if write phase started"; fi' EXIT
 trap 'exit 130' INT TERM HUP
 ui "X-Nova RAW installer candidate; log=$log"
 # Tiny ZIP64 entry is deliberately LAST in the package, exercising large ZIP offsets.
@@ -55,6 +60,8 @@ check_staging_space
 check_targets
 stage_images
 ui 'All payloads validated. Starting non-atomic partition writes; DO NOT disconnect.'
+writing=1
 write_images
+drop_staged
 ui "SUCCESS: all images passed readback verification. No boot validation. log=$log"
-# Keep stage/logs for inspection. No recursive deletion on userdata.
+# Staged images are removed; logs stay for inspection. No recursive deletion on userdata.
