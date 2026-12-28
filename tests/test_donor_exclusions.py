@@ -21,7 +21,9 @@ class DonorExclusionTests(unittest.TestCase):
     def test_removes_only_listed_features(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp); recipe = fixture(root)
+            (root / ex.EXCLUDED_MODULE).mkdir(parents=True)
             ex.install(root)
+            self.assertTrue((root / ex.EXCLUDED_MODULE / 'disable').is_file())
             text = recipe.read_text()
             self.assertNotIn('APPLY_PATCH', text)
             self.assertIn('keep_before', text); self.assertIn('keep_after', text)

@@ -45,7 +45,7 @@ O ZIP de ROM dentro do Actions pode vir dentro de outro ZIP de transporte ao bai
 
 ## Recursos fora do build
 
-Os patches abaixo falharam no doador S24 FE e foram retirados de forma explícita (`integration/donor_exclusions.py`). **Não foram portados:** resolução dinâmica WQHD/FHD/HD, ajustes HDR, recorte da câmera à direita na SystemUI, bypass ICD (KnoxPatch), país do hotspot 5 GHz, PIN de 4 dígitos com confirmação automática, overlays compactados, Google Fotos ilimitado e gestos por padrão. Nada disso foi testado em aparelho.
+Os patches abaixo falharam no doador S24 FE e foram retirados de forma explícita (`integration/donor_exclusions.py`). **Não foram portados:** resolução dinâmica WQHD/FHD/HD, ajustes HDR, recorte da câmera à direita na SystemUI, bypass ICD (KnoxPatch), país do hotspot 5 GHz, Extra Dim, PIN de 4 dígitos com confirmação automática, overlays compactados, Google Fotos ilimitado e gestos por padrão. Nada disso foi testado em aparelho.
 
 ## Imagens incluídas
 

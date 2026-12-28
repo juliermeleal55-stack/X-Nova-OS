@@ -25,6 +25,8 @@ EXCLUDED_BLOCKS = (
     'if ! $SOURCE_MDNIE_SUPPORT_HDR_EFFECT; then',
     'if [[ "$TARGET_DISPLAY_CUTOUT_TYPE" == "right" ]]; then',
 )
+# Both patches fail on this donor; the S10 import already disables it, the S10+ base does not.
+EXCLUDED_MODULE = 'platform/exynos9820/patches/extradim'
 PRODUCT_FEATURE = 'unica/patches/product_feature/customize.sh'
 
 
@@ -43,5 +45,7 @@ def install(workspace):
         if path.is_symlink() or not path.is_file():
             raise ValueError(f'Excluded patch missing/unsafe: {path}')
     recipe.write_text(text)
+    if (workspace / EXCLUDED_MODULE).is_dir():
+        (workspace / EXCLUDED_MODULE / 'disable').touch()
     for path in patches:
         path.unlink()
