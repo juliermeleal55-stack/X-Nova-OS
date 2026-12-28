@@ -1,0 +1,23 @@
+# Diagnostic authorization: download/extract and test patches, never build ROM.
+name: X-Nova OS S24 FE donor patch diagnostic
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/s24fe-patch-diagnostic-request.yml]
+permissions:
+  contents: read
+jobs:
+  diagnostic:
+    uses: ./.github/workflows/alpha.yml
+    with:
+      target: beyond1lte
+      partition_layout: content-sized
+      experimental_patch_failures: true
+      diagnostic_only: true
+
+# Retry: shared parser accepts S24 FE AP reference without requiring IMEI/SN.
+
+# Retry: accept embedded system_ext; retain actual SDK/layout evidence even on failure.
+
+# Retry: enumerate every logical DEX unit and verify descriptors before patches.
+# Keep diagnostic_only=true: no kernel, final APK assembly, images or ROM ZIP.

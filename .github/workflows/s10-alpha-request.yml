@@ -1,0 +1,72 @@
+# Explicit build request for SM-G973F, authorized by the repository owner.
+# Only editing this request file on the session branch starts another attempt.
+# The build artifact stays in GitHub Actions; this workflow does not publish a release.
+name: Requested X-NovaOS S10 SM-G973F Alpha build
+run-name: "X-NovaOS Alpha 3.2 - Build #${{ github.run_number }} - Attempt #${{ github.run_attempt }} - SM-G973F - TWRP ROM ZIP / UNTESTED"
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/s10-alpha-request.yml]
+permissions:
+  contents: read
+jobs:
+  build:
+    uses: ./.github/workflows/alpha.yml
+    with:
+      alpha_version: '3.2'
+      target: beyond1lte
+      diagnostic_only: false
+      experimental_patch_failures: true
+      partition_layout: content-sized
+
+# Attempt: guarded Freecess adaptation and additional build checks (2026-11-05).
+
+# Attempt: install audited APKTool overlay and correct per-DEX metadata ordering.
+
+# Attempt: guarded HFR adaptation and donor-wide module preflight before compilation.
+
+# Explicit owner request: continue past recorded patch/module failures for an experimental test ZIP.
+# APK/kernel/image/ZIP errors remain fatal; boot is not validated.
+
+# Keep integration tests in strict mode; enable experimental tolerance only for actual build steps.
+
+# Retry: remove unsupported API36 services override; assemble using each DEX header and smoke-test real Smali before firmware download.
+
+# Retry Alpha 3.2: validate the pinned mkdtimg DT-table header for DTB/DTBO; retain strict image checks and the exact S721BXXSFEZJ1 donor pin.
+
+# Retry: decode complete DEX magic so 040/041 map to API34/35, not compact DEX/ASCII digits.
+
+# Retry: resolve Android partition-scoped device identifiers and validate all packaging inputs before patch compilation.
+
+# Retry: embed donor-only optics/prism/odm trees in system when absent from locked stock layout; keep real image-size checks.
+
+# Retry: support standard Android root aliases and lossless legacy ODM merges; validate layout before real APK compilation.
+
+# Retry: read DEX magic in file byte order, test actual Artisan helper, and resolve internal vendor ODM routing aliases without dropping payload.
+
+# Retry: accept actual Artisan fs_config root rows and semantically equivalent modes/capabilities; remove false metadata-format blockage.
+
+# Owner confirmed default ExtremeROM repartition, 7000/1500/1500 MiB; require that layout, not stock caps.
+
+# Retry: owner manages repartition AFTER build; content-sized images, no fixed capacity ceiling.
+
+# Owner authorizes a FULL experimental S24 FE build after final general review.
+# Current policy: content-sized, no fixed stock/ExtremeROM ceiling; no auto repartition.
+# Known unported patches are recorded/tolerated; assembly/signature/ZIP integrity stay fatal.
+# Includes logical DEX inventory and real-input-tested scoped signature/DualAP/audio fixes.
+
+# Owner-authorized Alpha 3: verify the genuine Artisan S10 updater, check all
+# EROFS file encodings, verify full Brotli roundtrip, unmount/check target aliases.
+# Includes independent DEX probe. Upload only to the Actions artifact after a successful build.
+# Recovery stall root cause and hardware installation/boot remain unconfirmed.
+
+# Retry Alpha 3: isolate synthetic mount tables from the hosted runner and retain test failure evidence.
+
+# Retry Alpha 3.1: recovery-1.log confirms unknown /system alias aborts Edify unmount.
+# Remove unconditional volume unmount calls; retain block-device mount and capacity guards.
+
+# Retry: runtime-path adaptation accepts only the pinned Artisan or OneROM S10 camera recipe.
+# Map OneROM r12s_native to Artisan's active essi_64 donor config before buildenv.
+# Use upload-artifact v7.0.2 for the Node 24 runner; keep output as Actions artifacts, never a release.
+
+# Alpha 3.2 contract: one TWRP-installable ROM ZIP with RAW .img payloads; no recovery bundled/modified; no hardware validation.

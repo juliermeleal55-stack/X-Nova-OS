@@ -1,0 +1,249 @@
+{
+  "unica/mods/applock/smali/system/framework/framework.jar/0001-Force-AppLock-support.patch": {
+    "sha": "f5dbdc8a80fbe6892482c4245c3f7666c5de7af9",
+    "classes": [
+      {
+        "path": "smali_classes6/com/samsung/android/rune/CoreRune.smali",
+        "applock": true
+      }
+    ]
+  },
+  "unica/mods/deknox/smali/system/framework/knoxsdk.jar/0001-Nuke-Knox-DualDAR-and-HDM-version.patch": {
+    "sha": "9e953ed8e32ad66533104909c74d1dd06957040a",
+    "classes": [
+      {
+        "path": "smali/com/samsung/android/knox/ddar/DualDARPolicy.smali",
+        "methods": [
+          {
+            "signature": "getDualDARVersion()Ljava/lang/String;",
+            "value": "null",
+            "static": true
+          }
+        ]
+      },
+      {
+        "path": "smali/com/samsung/android/knox/hdm/HdmManager.smali",
+        "methods": [
+          {
+            "signature": "getHdmVersion()Ljava/lang/String;",
+            "value": "null",
+            "static": true
+          }
+        ]
+      }
+    ]
+  },
+  "unica/mods/deknox/smali/system/priv-app/SecSettings/SecSettings.apk/0001-Nuke-Knox-DualDAR-version.patch": {
+    "sha": "47c691f78526d95b8ab767994096dafefa138068",
+    "classes": [
+      {
+        "path": "smali_classes4/com/samsung/android/knox/ddar/DualDARPolicy.smali",
+        "methods": [
+          {
+            "signature": "getDualDARVersion()Ljava/lang/String;",
+            "value": "null",
+            "static": true
+          }
+        ]
+      }
+    ]
+  },
+  "unica/mods/deknox/smali/system/priv-app/SecSettings/SecSettings.apk/0002-Nuke-Knox-HDM-version.patch": {
+    "sha": "581aac8b328625c05a76fbe7615f43eed413fe82",
+    "classes": [
+      {
+        "path": "smali_classes4/com/samsung/android/knox/hdm/HdmManager.smali",
+        "methods": [
+          {
+            "signature": "getHdmVersion()Ljava/lang/String;",
+            "value": "null",
+            "static": true
+          }
+        ]
+      }
+    ]
+  },
+  "unica/mods/deknox/smali/system/priv-app/SecSettingsIntelligence/SecSettingsIntelligence.apk/0001-Nuke-Knox-DualDAR-and-HDM-version.patch": {
+    "sha": "02ce8f36b70d15260baaba5a189fb6343c6a74df",
+    "classes": [
+      {
+        "path": "smali_classes2/com/samsung/android/knox/ddar/DualDARPolicy.smali",
+        "methods": [
+          {
+            "signature": "getDualDARVersion()Ljava/lang/String;",
+            "value": "null",
+            "static": true
+          }
+        ]
+      },
+      {
+        "path": "smali_classes2/com/samsung/android/knox/hdm/HdmManager.smali",
+        "methods": [
+          {
+            "signature": "getHdmVersion()Ljava/lang/String;",
+            "value": "null",
+            "static": true
+          }
+        ]
+      }
+    ]
+  },
+  "unica/mods/deknox/smali/system_ext/priv-app/StorageManager/StorageManager.apk/0001-Nuke-Knox-DualDAR-and-HDM-version.patch": {
+    "sha": "53c3c20b2f05bf9a670150977e7d65d6ff14efc9",
+    "classes": [
+      {
+        "path": "smali/com/samsung/android/knox/ddar/DualDARPolicy.smali",
+        "methods": [
+          {
+            "signature": "getDualDARVersion()Ljava/lang/String;",
+            "value": "null",
+            "static": true
+          }
+        ]
+      },
+      {
+        "path": "smali/com/samsung/android/knox/hdm/HdmManager.smali",
+        "methods": [
+          {
+            "signature": "getHdmVersion()Ljava/lang/String;",
+            "value": "null",
+            "static": true
+          }
+        ]
+      }
+    ]
+  },
+  "unica/mods/knoxpatch/smali/system/framework/services.jar/0002-Disable-SAK-in-DarManagerService.patch": {
+    "sha": "9039d4620865293a1814fa1ac4725ecb9c64b747",
+    "classes": [
+      {
+        "path": "smali/com/android/server/knox/dar/DarManagerService.smali",
+        "methods": [
+          {
+            "signature": "checkDeviceIntegrity([Ljava/security/cert/Certificate;)Z",
+            "value": "true",
+            "static": false
+          },
+          {
+            "signature": "isDeviceRootKeyInstalled()Z",
+            "value": "true",
+            "static": false
+          },
+          {
+            "signature": "isKnoxKeyInstallable()Z",
+            "value": "true",
+            "static": false
+          }
+        ]
+      }
+    ]
+  },
+  "unica/patches/telecom/0001-Modify-SamsungBluetoothRouteManager.patch": {
+    "sha": "b043baa4ec796945182f6209d0a5c9cc6e480867",
+    "classes": [
+      {
+        "path": "smali/com/samsung/server/telecom/device/bluetooth/SamsungBluetoothRouteManager.smali",
+        "methods": [
+          {
+            "signature": "setCallEndTonePlayStatus(Z)V",
+            "value": "void",
+            "static": false,
+            "absent_if_unreferenced": true
+          }
+        ]
+      }
+    ]
+  },
+  "unica/mods/settings/smali/system/framework/services.jar/0002-Allow-app-downgrade.patch": {
+    "sha": "4c6c68539d862c93c4ede24896cbfa761ef69278",
+    "classes": [
+      {
+        "path": "smali_classes2/com/android/server/pm/PackageManagerServiceUtils.smali",
+        "methods": [
+          {
+            "signature": "isDowngradePermitted(IZ)Z",
+            "value": "true",
+            "static": true
+          }
+        ]
+      }
+    ]
+  },
+  "unica/patches/product_feature/fingerprint/services.jar/0001-Set-FP_FEATURE_SENSOR_IS_OPTICAL-to-false.patch": {
+    "sha": "e988b78970678ec9b03feebf6a6b294b2e967307",
+    "classes": [
+      {
+        "path": "smali/com/android/server/biometrics/SemBiometricFeature.smali",
+        "booleans": {
+          "FP_FEATURE_SENSOR_IS_OPTICAL": false
+        }
+      }
+    ]
+  },
+  "unica/patches/product_feature/fingerprint/SystemUI.apk/0001-Set-SECURITY_FINGERPRINT_IN_DISPLAY_OPTICAL-to-false.patch": {
+    "sha": "05273c69c3fa9ed21089d61cc5de2adc7054bdfc",
+    "classes": [
+      {
+        "path": "smali/com/android/systemui/LsRune.smali",
+        "booleans": {
+          "SECURITY_FINGERPRINT_IN_DISPLAY_OPTICAL": false
+        }
+      }
+    ]
+  },
+  "unica/patches/product_feature/wifi/semwifi-service.jar/0001-Disable-DualAP-support.patch": {
+    "sha": "cea0ea29a6bda671b63d30c2d61c3f9252a4eb7a",
+    "classes": [
+      {
+        "path": "smali/com/samsung/android/server/wifi/ap/SemSoftApConfiguration.smali",
+        "methods": [
+          {
+            "signature": "isWifiApEnabledWithDualBand()Z",
+            "value": "false",
+            "static": false
+          }
+        ]
+      }
+    ]
+  },
+  "unica/patches/product_feature/audio/SecSoundPicker.apk/0001-Disable-Virtual-Vibration-support.patch": {
+    "sha": "ec7c48fa04bd3d827e9db89f7678b2ccdf091758",
+    "classes": [
+      {
+        "path": "smali/com/samsung/android/secsoundpicker/util/Utils.smali",
+        "methods": [
+          {
+            "signature": "isShowVibrateWhileRingingView(Ljava/lang/String;)Z",
+            "value": "false",
+            "static": true
+          }
+        ]
+      }
+    ]
+  },
+  "unica/patches/product_feature/wifi/SecSettings.apk/0001-Disable-DualAP-support.patch": {
+    "sha": "a912e67997eb96dcb103d636d1467c0b58a1fbbd",
+    "classes": [
+      {
+        "path": "smali/com/android/settings/Utils.smali",
+        "booleans": {
+          "SPF_SupportMobileApDualAp": false
+        }
+      },
+      {
+        "path": "smali/com/samsung/android/settings/wifi/mobileap/utils/WifiApFrameworkUtils.smali",
+        "methods": [
+          {
+            "signature": "isBandSeekBarUxSupported(Landroid/content/Context;)Z",
+            "static": true,
+            "instruction": {
+              "method_sha256": "96b7018094dc7cc143d5c665bf90b4ecc1b60ccb3cbcd0467460476711103b4b",
+              "old": "move v0, v1",
+              "new": "move v0, v2"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

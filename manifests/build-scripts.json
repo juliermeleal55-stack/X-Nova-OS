@@ -1,0 +1,191 @@
+{
+  "repository": "ArtisanROM-archive/ArtisanROM_old",
+  "commit": "5638a7f66cdf8bc9dd43f087a96f7dfa4f9e6954",
+  "files": [
+    {
+      "path": "scripts/make_rom.sh",
+      "size": 6000,
+      "sha": "ffe2b2bdc47bebd7badd2ecfe7c0c83cbefcf7cd"
+    },
+    {
+      "path": "scripts/download_fw.sh",
+      "size": 6859,
+      "sha": "a7bcf27abbd7141f54f772160274575b6a6744d5"
+    },
+    {
+      "path": "scripts/extract_fw.sh",
+      "size": 17977,
+      "sha": "cf32cce93dac7b360e40ffc47735bb0c6978fc43"
+    },
+    {
+      "path": "scripts/internal/build_flashable_zip.sh",
+      "size": 31331,
+      "sha": "08652071101a0979eb543bda38dc25b816333df2"
+    },
+    {
+      "path": "scripts/utils/firmware_utils.sh",
+      "size": 6924,
+      "sha": "eb6a1f5c639a202e8cb1f95d1d3aa791952f1306"
+    },
+    {
+      "path": "scripts/internal/gen_config_file.sh",
+      "size": 7139,
+      "sha": "65641f80cfb23fb19e0a39c860b5d9e7260afe8f"
+    },
+    {
+      "path": "unica/patches/debloat/customize.sh",
+      "size": 2080,
+      "sha": "6ae7f13c6f7357e992fdb1f9b49f35627671900c"
+    },
+    {
+      "path": "unica/debloat.sh",
+      "size": 6550,
+      "sha": "253e39b299b44bc7bf4259f0ab8885ed239d4b2c"
+    },
+    {
+      "path": "external/make.sh",
+      "size": 9082,
+      "sha": "44513667fc6d29823c6f8dded03b8c95bcf4cbbb"
+    },
+    {
+      "path": "unica/patches/miscs/customize.sh",
+      "sha": "c653116c62918f2c1860e4fa7aa3d6859d2d3568",
+      "size": 2916
+    },
+    {
+      "path": "unica/patches/miscs/smali/system/framework/services.jar/0001-Better-model-detection-in-FreecessController.patch",
+      "sha": "a9431aa9465d0ed85fec4cc950b0d2ed4f1e2cac",
+      "size": 831
+    },
+    {
+      "path": "unica/patches/miscs/smali/system/framework/framework.jar/0001-Better-device-model-detection-in-CoreRune.patch",
+      "sha": "7d58f9cec27aae0bbe319ca551e4b6ed6dbe8852",
+      "size": 1343
+    },
+    {
+      "path": "scripts/apktool.sh",
+      "sha": "31a820764f3e3f60582457d4286c72b7bb695318",
+      "size": 9832
+    },
+    {
+      "path": "unica/mods/settings/customize.sh",
+      "sha": "26cf7ccb0dedb33d309071774bf9ad3b87325920",
+      "size": 2253
+    },
+    {
+      "path": "unica/mods/settings/smali/system/priv-app/SecSettings/SecSettings.apk/0003-Show-real-device-model-number.patch",
+      "sha": "77052927b8bf2df87a11a24d6c33d1ae0c9fd164",
+      "size": 1000
+    },
+    {
+      "path": "unica/patches/product_feature/customize.sh",
+      "sha": "9038b9c41c6d4f3eeddaaac5e7c444d4e0a10323",
+      "size": 19039
+    },
+    {
+      "path": "unica/patches/product_feature/hfr/framework.jar/0001-Remove-brightness-threshold-values.patch",
+      "sha": "9a9c4e7cdb5cf61d7214575427bd52345eed1ba0",
+      "size": 2374
+    },
+    {
+      "path": "scripts/utils/module_utils.sh",
+      "sha": "6ae527e302265547da9cfd76a9b0df9181bc63e3",
+      "size": 10514
+    },
+    {
+      "path": "scripts/internal/apply_modules.sh",
+      "sha": "d554aa71013d9068174cbc4079e1bc0e2971a2de",
+      "size": 4507
+    },
+    {
+      "path": "scripts/utils/smali_utils.sh",
+      "size": 14136,
+      "sha": "633818c5e7a4702d3409080dcd7bb64efb9ac3c4"
+    },
+    {
+      "path": "unica/patches/rro/customize.sh",
+      "size": 1094,
+      "sha": "d9414e9b71e368f1e5c1c3e908123d165cde5d67"
+    },
+    {
+      "path": "platform/exynos9820/patches/camera/customize.sh",
+      "size": 5403,
+      "sha": "df18f3732ab2d9bce1fa2afee4a4d71703d7e258"
+    },
+    {
+      "path": "unica/mods/applock/smali/system/framework/framework.jar/0001-Force-AppLock-support.patch",
+      "size": 820,
+      "sha": "f5dbdc8a80fbe6892482c4245c3f7666c5de7af9"
+    },
+    {
+      "path": "unica/mods/deknox/smali/system/framework/knoxsdk.jar/0001-Nuke-Knox-DualDAR-and-HDM-version.patch",
+      "size": 2607,
+      "sha": "9e953ed8e32ad66533104909c74d1dd06957040a"
+    },
+    {
+      "path": "unica/mods/deknox/smali/system/priv-app/SecSettings/SecSettings.apk/0001-Nuke-Knox-DualDAR-version.patch",
+      "size": 925,
+      "sha": "47c691f78526d95b8ab767994096dafefa138068"
+    },
+    {
+      "path": "unica/mods/deknox/smali/system/priv-app/SecSettings/SecSettings.apk/0002-Nuke-Knox-HDM-version.patch",
+      "size": 2100,
+      "sha": "581aac8b328625c05a76fbe7615f43eed413fe82"
+    },
+    {
+      "path": "unica/mods/deknox/smali/system/priv-app/SecSettingsIntelligence/SecSettingsIntelligence.apk/0001-Nuke-Knox-DualDAR-and-HDM-version.patch",
+      "size": 3442,
+      "sha": "02ce8f36b70d15260baaba5a189fb6343c6a74df"
+    },
+    {
+      "path": "unica/mods/deknox/smali/system_ext/priv-app/StorageManager/StorageManager.apk/0001-Nuke-Knox-DualDAR-and-HDM-version.patch",
+      "size": 3370,
+      "sha": "53c3c20b2f05bf9a670150977e7d65d6ff14efc9"
+    },
+    {
+      "path": "unica/mods/knoxpatch/smali/system/framework/services.jar/0002-Disable-SAK-in-DarManagerService.patch",
+      "size": 15766,
+      "sha": "9039d4620865293a1814fa1ac4725ecb9c64b747"
+    },
+    {
+      "path": "unica/patches/telecom/0001-Modify-SamsungBluetoothRouteManager.patch",
+      "size": 19233,
+      "sha": "b043baa4ec796945182f6209d0a5c9cc6e480867"
+    },
+    {
+      "path": "unica/mods/deknox/smali/system/framework/services.jar/0001-Nuke-BlockchainTZService.patch",
+      "size": 1984,
+      "sha": "683e178435e277fc06e0dfb5b786fc32ca137cd0"
+    },
+    {
+      "path": "unica/mods/deknox/smali/system/framework/services.jar/0003-Nuke-MPOS-Service.patch",
+      "size": 1957,
+      "sha": "1a2b8a058a71e368b7fe334bb6bb12bb2cabf2ea"
+    },
+    {
+      "path": "unica/mods/deknox/smali/system/framework/services.jar/0004-Nuke-SemService.patch",
+      "size": 1809,
+      "sha": "0f8e94e70df7425dda0a0c1b228a198fbf589a91"
+    },
+    {
+      "path": "unica/mods/deknox/smali/system/framework/services.jar/0005-Nuke-HDMService.patch",
+      "size": 1708,
+      "sha": "8bc98f4faf65127b0514edbf2f96d8712ea794ce"
+    },
+    {
+      "path": "scripts/utils/build_utils.sh",
+      "size": 3850,
+      "sha": "1d5e91b4119d16f4c1015fe9ddb8310ff95a553a"
+    },
+    {
+      "path": "scripts/internal/create_work_dir.sh",
+      "size": 8908,
+      "sha": "5fa53805b700160cb2d1415e75122d1db892273b"
+    },
+    {
+      "path": "unica/patches/signature/customize.sh",
+      "sha": "7da2cbf1b2ccb75ffc060bd72d926951b7c72944",
+      "size": 468
+    }
+  ]
+}
