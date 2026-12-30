@@ -64,7 +64,7 @@ class TWRPPackageTests(unittest.TestCase):
     @staticmethod
     def zip_report(package, model='SM-G973F', codename='beyond1lte'):
         compressed = (model, codename) == ('SM-G975F', 'beyond2lte')
-        compression = 'deflate-level-1' if compressed else 'stored'
+        compression = 'deflate-level-1' if compressed else 'deflate-level-6'
         raw_bytes = 2 if compressed else 1
         zip_bytes = 1
         image_zip_images = [
@@ -122,7 +122,7 @@ class TWRPPackageTests(unittest.TestCase):
             self.assertEqual(result['status'], 'twrp-rom-zip-host-verified')
             self.assertEqual(verified['images'], report['images'])
             self.assertEqual(len(verified['image_zip_images']), 6)
-            self.assertEqual(verified['image_zip_images'][0]['compression'], 'stored')
+            self.assertEqual(verified['image_zip_images'][0]['compression'], 'deflate-level-6')
             self.assertFalse(verified['recovery_included'])
             self.assertFalse(verified['hardware_validated'])
             zip_dir = root / twrp_package.OUTPUT_ROOT / self.CODENAME

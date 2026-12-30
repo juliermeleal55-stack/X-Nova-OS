@@ -61,7 +61,7 @@ se não confirmar os destinos.
 
 Requer Linux, dependências host do workflow, Java 17, Rust/Cargo compatíveis e
 bastante espaço em disco: durante `package`, as imagens RAW intermediárias e o
-ZIP sem compressão coexistem, além de arquivos temporários. Prepare o workspace
+ZIP (imagens em Deflate) coexistem, além de arquivos temporários. Prepare o workspace
 em destino novo, fora deste repositório.
 
 ```bash

@@ -88,7 +88,7 @@ set_progress() { printf 'progress %s\\n' "$*" >> "$log"; }
                 for record in records:
                     self.assertEqual(
                         archive.getinfo(f"images/{record['name']}.img").compress_type,
-                        zipfile.ZIP_STORED,
+                        zipfile.ZIP_DEFLATED,
                     )
                 update = archive.getinfo('META-INF/com/google/android/update-binary')
                 self.assertTrue((update.external_attr >> 16) & 0o111)

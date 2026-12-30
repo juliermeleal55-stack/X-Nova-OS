@@ -49,7 +49,8 @@ LICENSE_FILE = ROOT / 'integration/onerom/upstream/LICENSE'
 LICENSE_ENTRY = 'LICENSES/GPL-3.0-or-later.txt'
 CREDITS_ENTRY = 'CREDITS/OneROM-S10.md'
 S10PLUS_CREDITS_ENTRY = 'CREDITS/OneROM-S10Plus.md'
-S10PLUS_IMAGE_COMPRESSION = zipfile.ZIP_DEFLATED
+IMAGE_COMPRESSION = zipfile.ZIP_DEFLATED
+S10_IMAGE_COMPRESSLEVEL = 6
 S10PLUS_IMAGE_COMPRESSLEVEL = 1
 TARGET_MODEL_TOKEN = b'@@TARGET_MODEL@@'
 
@@ -92,8 +93,10 @@ def _credits_file(model, codename):
 
 def _image_compression(model, codename):
     if (model, codename) == ('SM-G975F', 'beyond2lte'):
-        return S10PLUS_IMAGE_COMPRESSION, S10PLUS_IMAGE_COMPRESSLEVEL, 'deflate-level-1'
-    return zipfile.ZIP_STORED, None, 'stored'
+        level = S10PLUS_IMAGE_COMPRESSLEVEL
+    else:
+        level = S10_IMAGE_COMPRESSLEVEL
+    return IMAGE_COMPRESSION, level, f'deflate-level-{level}'
 
 
 def sha256(path):
@@ -570,13 +573,10 @@ def build(images, output, device_base=DEVICE_BASE_DEFAULT, *, receipt=None,
                     source = images / (name + '.img')
                     raw, record = _validate_image(name, source, temporary)
                     records.append(record)
-                    if image_compresslevel is None:
-                        archive.write(raw, f'images/{name}.img')
-                    else:
-                        archive.write(
-                            raw, f'images/{name}.img', compress_type=image_compression,
-                            compresslevel=image_compresslevel,
-                        )
+                    archive.write(
+                        raw, f'images/{name}.img', compress_type=image_compression,
+                        compresslevel=image_compresslevel,
+                    )
                     if raw != source:
                         raw.unlink()
                 image_zip_size_bytes = {

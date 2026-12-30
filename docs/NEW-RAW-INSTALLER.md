@@ -18,7 +18,7 @@ Na Alpha 3, a desmontagem Edify incondicional de `/system` introduzida pela inte
 
 - **Shell entrypoint próprio** (`update-binary.sh`), protocolo de UI do recovery. Sem binário OTA antigo, Edify, `block_image_update`, Brotli ou img2sdat.
 - Payloads **RAW** preservando os bytes das imagens prontas: não altera kernel/vendor, APKs, chaves, permissões ou metadados internos do filesystem.
-- Gerador separado (`scripts/build_raw_installer.py`): aceita imagens de um build concluído, converte sparse no host quando necessário, executa o verificador de filesystem real e cria um único ZIP, sem compressão de imagens. Registra tamanho e SHA256 por imagem.
+- Gerador separado (`scripts/build_raw_installer.py`): aceita imagens de um build concluído, converte sparse no host quando necessário, executa o verificador de filesystem real e cria um único ZIP com as imagens em Deflate (nível 6 no S10, 1 no S10+); os bytes extraídos não mudam. Registra tamanho e SHA256 por imagem.
 - **Modelo exclusivo SM-G973F**, root, ferramentas e bateria >=30% verificados antes da preparação. Não desbloqueia bootloader nem contorna assinaturas.
 - Exige `/data` já montado como **F2FS** (o fstab da ROM não monta ext4). Cria staging privado em `/data/local/tmp`, rejeita symlinks e confere espaço livre para TODAS as imagens mais reserva. Não extrai imagens de vários GB para RAM e não monta/formata/decripta dados automaticamente.
 - Testa ZIP64 com uma entrada pequena colocada no final do arquivo, testa opções exatas de dd em arquivo privado e exige shell com pipefail.
