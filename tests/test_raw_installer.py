@@ -265,7 +265,7 @@ set_progress() { printf 'progress %s\\n' "$*" >> "$log"; }
                 self.assertEqual(sizes['partition_profile_caps'], {})
                 self.assertEqual(sizes['partition_structure'], [])
                 self.assertFalse(sizes['physical_layout_verified'])
-                self.assertEqual(sizes['image_zip_compression'], 'deflate-level-1')
+                self.assertEqual(sizes['image_zip_compression'], 'deflate-level-6')
                 self.assertGreater(report['image_zip_saved_bytes'], 0)
                 self.assertEqual(report['image_zip_bytes'], sum(item['zip_bytes'] for item in report['image_zip_images']))
                 self.assertEqual(report['image_payload_bytes'], sum(item['raw_bytes'] for item in report['image_zip_images']))

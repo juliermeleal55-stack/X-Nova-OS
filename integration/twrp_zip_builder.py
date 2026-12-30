@@ -50,8 +50,7 @@ LICENSE_ENTRY = 'LICENSES/GPL-3.0-or-later.txt'
 CREDITS_ENTRY = 'CREDITS/OneROM-S10.md'
 S10PLUS_CREDITS_ENTRY = 'CREDITS/OneROM-S10Plus.md'
 IMAGE_COMPRESSION = zipfile.ZIP_DEFLATED
-S10_IMAGE_COMPRESSLEVEL = 6
-S10PLUS_IMAGE_COMPRESSLEVEL = 1
+IMAGE_COMPRESSLEVEL = 6
 TARGET_MODEL_TOKEN = b'@@TARGET_MODEL@@'
 
 
@@ -92,11 +91,7 @@ def _credits_file(model, codename):
 
 
 def _image_compression(model, codename):
-    if (model, codename) == ('SM-G975F', 'beyond2lte'):
-        level = S10PLUS_IMAGE_COMPRESSLEVEL
-    else:
-        level = S10_IMAGE_COMPRESSLEVEL
-    return IMAGE_COMPRESSION, level, f'deflate-level-{level}'
+    return IMAGE_COMPRESSION, IMAGE_COMPRESSLEVEL, f'deflate-level-{IMAGE_COMPRESSLEVEL}'
 
 
 def sha256(path):
