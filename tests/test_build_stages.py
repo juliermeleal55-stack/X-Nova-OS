@@ -526,8 +526,14 @@ EXTRACT_OS_PARTITIONS
                 'system/priv-app/BCService',
                 'system/priv-app/PetService',
                 'system/priv-app/VideoScan',
+                'system/app/OCRDataProvider',
+                'system/app/SketchBook',
+                'system/priv-app/MediaSearch',
+                'system/priv-app/SamsungSmartSuggestions',
             ):
                 self.assertIn(removed, effective['system'])
+            self.assertIn('priv-app/Velvet', effective['product'])
+            self.assertNotIn('priv-app/Messages', effective['product'])
             for retained in ('overlay/SoftapOverlay6GHz', 'overlay/SoftapOverlayDualAp',
                              'overlay/SoftapOverlayOWE'):
                 self.assertNotIn(retained, effective['product'])

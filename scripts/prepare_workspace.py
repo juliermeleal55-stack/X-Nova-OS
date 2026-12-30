@@ -415,6 +415,20 @@ system/priv-app/VideoScan
     for entry in hotspot_overlays:
         platform_text = keep_entry(platform_text, entry)
 
+    # Large optional apps removed at the owner's request. Google Messages stays for SMS.
+    generic_text += '''
+# Owner-requested large optional apps
+PRODUCT_DEBLOAT+="
+priv-app/Velvet
+"
+SYSTEM_DEBLOAT+="
+system/app/OCRDataProvider
+system/app/SketchBook
+system/priv-app/MediaSearch
+system/priv-app/SamsungSmartSuggestions
+"
+'''
+
     generic.write_text(generic_text, encoding='utf-8')
     platform.write_text(platform_text, encoding='utf-8')
     return {
