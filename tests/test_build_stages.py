@@ -483,7 +483,8 @@ EXTRACT_OS_PARTITIONS
             self.assertTrue(policy['camera_sdk_retained'])
             self.assertTrue(policy['defex_retained'])
             self.assertTrue(policy['sim_unlock_retained'])
-            self.assertTrue(policy['auth_pass_payment_update_retained'])
+            self.assertTrue(policy['auth_pass_payment_removed'])
+            self.assertTrue(policy['update_retained'])
             self.assertTrue(policy['positioning_retained'])
             self.assertTrue(policy['hotspot_overlays_retained'])
             source = workspace / 'unica/debloat.sh'
@@ -494,7 +495,7 @@ EXTRACT_OS_PARTITIONS
             lists = result.stdout.decode().split('\0')[:-1]
             effective = plan(lists)
             self.assertGreater(sum(map(len, effective.values())), 0)
-            self.assertEqual(effective['prism'], [])
+            self.assertEqual(effective['prism'], ['app', 'preload', 'priv-app'])
             self.assertEqual(effective['optics'], [])
             self.assertNotIn('dpolicy_system', effective['system'])
             self.assertNotIn('etc/dpolicy', effective['vendor'])
@@ -506,30 +507,33 @@ EXTRACT_OS_PARTITIONS
                 'system/priv-app/EnhancedAttestationAgent',
                 'system/priv-app/SKMSAgent',
                 'system/priv-app/SPPPushClient',
-                'system/app/SamsungPassAutofill_v1',
-                'system/etc/init/samsung_pass_authenticator_service.rc',
-                'system/etc/permissions/authfw.xml',
                 'system/etc/permissions/com.samsung.feature.samsungpositioning.xml',
                 'system/etc/permissions/privapp-permissions-com.samsung.android.app.updatecenter.xml',
-                'system/etc/permissions/privapp-permissions-com.samsung.android.authfw.xml',
-                'system/etc/permissions/privapp-permissions-com.samsung.android.samsungpass.xml',
                 'system/etc/permissions/privapp-permissions-com.samsung.android.samsungpositioning.xml',
-                'system/etc/permissions/privapp-permissions-com.samsung.android.spayfw.xml',
                 'system/etc/permissions/privapp-permissions-com.samsung.oda.service.xml',
                 'system/etc/permissions/privapp-permissions-com.wssyncmldm.xml',
-                'system/etc/sysconfig/preinstalled-packages-com.samsung.android.spayfw.xml',
-                'system/etc/sysconfig/samsungauthframework.xml',
-                'system/etc/sysconfig/samsungpassapp.xml',
                 'system/priv-app/AppUpdateCenter',
-                'system/priv-app/AuthFramework',
                 'system/priv-app/FotaAgent',
                 'system/priv-app/OdaService',
-                'system/priv-app/PaymentFramework',
-                'system/priv-app/SamsungPass',
                 'system/priv-app/SamsungPositioning',
                 'system/priv-app/SVoiceIME',
             ):
                 self.assertNotIn(retained, effective['system'])
+            for removed in (
+                'system/priv-app/SamsungPass',
+                'system/priv-app/AuthFramework',
+                'system/priv-app/PaymentFramework',
+                'system/priv-app/BCService',
+                'system/priv-app/PetService',
+                'system/priv-app/VideoScan',
+                'system/app/OCRDataProvider',
+                'system/app/SketchBook',
+                'system/priv-app/MediaSearch',
+                'system/priv-app/SamsungSmartSuggestions',
+            ):
+                self.assertIn(removed, effective['system'])
+            self.assertIn('priv-app/Velvet', effective['product'])
+            self.assertNotIn('priv-app/Messages', effective['product'])
             for retained in ('overlay/SoftapOverlay6GHz', 'overlay/SoftapOverlayDualAp',
                              'overlay/SoftapOverlayOWE'):
                 self.assertNotIn(retained, effective['product'])

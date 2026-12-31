@@ -263,7 +263,7 @@ def install_s10plus_kernel_builder(workspace):
 
 
 def sanitize_s10plus_inherited_debloat(workspace):
-    """Keep G975F hardware, carrier, location, identity, payment, update and connectivity dependencies."""
+    """Keep G975F hardware, carrier data, location, attestation, update and connectivity dependencies."""
     workspace = Path(workspace).resolve(strict=True)
     generic = workspace / 'unica/debloat.sh'
     platform = workspace / 'platform/exynos9820/debloat.sh'
@@ -320,45 +320,26 @@ system/priv-app/SsuService
     retained_entries = (
         'system/app/CarrierDefaultApp',
         'system/app/ccinfo',
-        'system/app/Fast',
-        'system/app/SamsungPassAutofill_v1',
-        'system/app/MDMApp',
         'system/app/Rampart',
         'system/app/SamsungTTSVoice_en_US_l03',
         'system/app/SamsungTTSVoice_pt_BR_f00',
         'system/app/SamsungTTS',
         'system/app/SimAppDialog',
-        'system/app/UniversalMDMClient',
-        'system/app/WifiGuider',
         'system/etc/default-permissions/default-permissions-com.sec.spp.push.xml',
-        'system/etc/init/samsung_pass_authenticator_service.rc',
-        'system/etc/permissions/authfw.xml',
         'system/etc/permissions/com.samsung.feature.samsungpositioning.xml',
         'system/etc/permissions/privapp-permissions-com.samsung.android.app.updatecenter.xml',
-        'system/etc/permissions/privapp-permissions-com.samsung.android.authfw.xml',
-        'system/etc/permissions/privapp-permissions-com.samsung.android.samsungpass.xml',
         'system/etc/permissions/privapp-permissions-com.samsung.android.samsungpositioning.xml',
-        'system/etc/permissions/privapp-permissions-com.samsung.android.spayfw.xml',
         'system/etc/permissions/privapp-permissions-com.samsung.oda.service.xml',
         'system/etc/permissions/privapp-permissions-com.wssyncmldm.xml',
-        'system/etc/sysconfig/preinstalled-packages-com.samsung.android.spayfw.xml',
-        'system/etc/sysconfig/samsungauthframework.xml',
-        'system/etc/sysconfig/samsungpassapp.xml',
         'system/priv-app/AppUpdateCenter',
-        'system/priv-app/AuthFramework',
         'system/priv-app/FotaAgent',
         'system/priv-app/OdaService',
-        'system/priv-app/PaymentFramework',
-        'system/priv-app/SamsungPass',
         'system/priv-app/SamsungPositioning',
         'system/priv-app/SVoiceIME',
-        'system/etc/permissions/privapp-permissions-com.sec.bcservice.xml',
         'system/etc/permissions/privapp-permissions-com.sec.imslogger.xml',
         'system/etc/permissions/privapp-permissions-com.sec.spp.push.xml',
         'system/etc/permissions/privapp-permissions-com.skms.android.agent.xml',
         'system/etc/sysconfig/samsungpushservice.xml',
-        'system/etc/PF_TA',
-        'system/priv-app/BCService',
         'system/priv-app/CpAgent',
         'system/priv-app/EnhancedAttestationAgent',
         'system/priv-app/ImsLogger',
@@ -383,7 +364,8 @@ configs
 '''
     generic_text = replace_once(
         generic_text, prism,
-        '# Keep PRISM contents: carrier/CSC data is device- and region-sensitive.\nPRISM_DEBLOAT=""\n',
+        '# Remove carrier-preloaded apps only; keep CSC data, HWRDB and SIP profiles.\n'
+        'PRISM_DEBLOAT+="\napp\npreload\npriv-app\n"\n',
         'PRISM partition deletion',
     )
     generic_text = replace_once(
@@ -414,7 +396,15 @@ system/priv-app/VideoScan
 '''
     platform_text = replace_once(
         platform_text, camera,
-        '# Camera SDK is retained; do not remove Samsung camera services or libraries.\n',
+        '# Camera SDK is retained; only the optional pet and video analysis apps are removed.\n'
+        'SYSTEM_DEBLOAT+="\n'
+        'system/etc/default-permissions/default-permissions-com.samsung.petservice.xml\n'
+        'system/etc/default-permissions/default-permissions-com.samsung.videoscan.xml\n'
+        'system/etc/permissions/privapp-permissions-com.samsung.petservice.xml\n'
+        'system/etc/permissions/privapp-permissions-com.samsung.videoscan.xml\n'
+        'system/priv-app/PetService\n'
+        'system/priv-app/VideoScan\n'
+        '"\n',
         'Exynos 9820 Camera SDK',
     )
     hotspot_overlays = (
@@ -425,17 +415,33 @@ system/priv-app/VideoScan
     for entry in hotspot_overlays:
         platform_text = keep_entry(platform_text, entry)
 
+    # Large optional apps removed at the owner's request. Google Messages stays for SMS.
+    generic_text += '''
+# Owner-requested large optional apps
+PRODUCT_DEBLOAT+="
+priv-app/Velvet
+"
+SYSTEM_DEBLOAT+="
+system/app/OCRDataProvider
+system/app/SketchBook
+system/priv-app/MediaSearch
+system/priv-app/SamsungSmartSuggestions
+"
+'''
+
     generic.write_text(generic_text, encoding='utf-8')
     platform.write_text(platform_text, encoding='utf-8')
     return {
         'status': 'hardware-aware-inherited-debloat',
         'retained_generic_paths': list(retained_entries),
         'retained_platform_paths': list(hotspot_overlays),
-        'retained_partitions': ['prism', 'optics'],
+        'retained_partitions': ['optics'],
+        'prism_preloaded_apps_removed': True,
         'camera_sdk_retained': True,
         'defex_retained': True,
         'sim_unlock_retained': True,
-        'auth_pass_payment_update_retained': True,
+        'auth_pass_payment_removed': True,
+        'update_retained': True,
         'positioning_retained': True,
         'hotspot_overlays_retained': True,
     }

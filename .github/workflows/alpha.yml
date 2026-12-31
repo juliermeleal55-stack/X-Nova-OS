@@ -184,6 +184,17 @@ jobs:
       - name: Build the selected experimental installer package
         if: ${{ !inputs.diagnostic_only }}
         run: bash scripts/build_candidate.sh "$WORKSPACE" package
+      - name: Report largest items in the built partitions
+        if: ${{ !inputs.diagnostic_only }}
+        continue-on-error: true
+        run: |
+          cd "$WORKSPACE/out/target/$BEYOUD_TARGET/work_dir"
+          echo '== MiB por partição e pasta'
+          du -m --max-depth=3 . | sort -rn | head -60
+          echo '== MiB por app'
+          du -sm system/system/app/* system/system/priv-app/* product/app/* product/priv-app/* prism/*/* 2>/dev/null | sort -rn | head -80
+          echo '== Arquivos acima de 15 MB (bytes)'
+          find . -type f -size +15M -printf '%s %p\n' | sort -rn | head -80
       - name: Validate TWRP ZIP; reject OTA payloads and recovery images
         if: ${{ !inputs.diagnostic_only && inputs.output_format == 'twrp-zip' }}
         id: twrp_package
