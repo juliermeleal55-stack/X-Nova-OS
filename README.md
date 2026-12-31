@@ -3,11 +3,9 @@
 # X-Nova OS
 ### Galaxy S10 · Exynos 9820
 
-**Base ArtisanROM · Referências OneROM/ExtremeROM · Integrações próprias**
-
 **Alpha 3.2 · SM-G973F / `beyond1lte` · ZIP para TWRP · NÃO TESTADA**
 
-[Build e limites](docs/BUILD-STAGES.md) · [Pedido S10+ experimental](docs/S10PLUS-OTA-RESEARCH.md) · [Integração e proveniência](docs/INTEGRATION.md) · [Auditoria OneROM](docs/ONEROM-AUDIT.md) · [Alpha histórica](https://github.com/juliermeleal55-stack/X-Nova-OS/releases/tag/v0.1.0-alpha3.1-sm-g973f-s24fe-test-43117943493)
+[Build e limites](docs/BUILD-STAGES.md) · [Pedido S10+ experimental](docs/S10PLUS-OTA-RESEARCH.md) · [Integração e proveniência](docs/INTEGRATION.md) · [Alpha histórica](https://github.com/juliermeleal55-stack/X-Nova-OS/releases/tag/v0.1.0-alpha3.1-sm-g973f-s24fe-test-43117943493)
 
 </div>
 
@@ -57,9 +55,7 @@ A lista acima decorre das fontes/configuração e não substitui a confirmação
 
 ## Sobre o projeto
 
-X-Nova OS é uma derivação experimental da base **ArtisanROM para Exynos 9820**, com referências e adaptações do ecossistema OneROM/ExtremeROM, sistema doador **S24 FE SM-S721B/EUX em migração** e implementações próprias de integração, automação e correções para o Galaxy S10. Não é uma distribuição oficial dos projetos utilizados como base.
-
-Workspaces novas do S10 normal recebem as árvores OneROM fixadas de `target/beyond1lte/` e `platform/exynos9820/`, com créditos, licenças, proveniência e preservação dos arquivos Artisan substituídos. Isso não valida a portagem nem modifica ou distribui recovery. Consulte [a auditoria OneROM](docs/ONEROM-AUDIT.md) e [a integração](docs/INTEGRATION.md).
+X-Nova OS é uma ROM experimental para o Galaxy S10 (Exynos 9820), com integração, automação e correções próprias.
 
 O projeto não afirma que a ROM inicia ou que chamadas, câmera, biometria, criptografia e outros recursos funcionam. A configuração principal continua sendo SM-G973F. O pedido experimental de build completo somente para SM-G975F / `beyond2lte` está em nova tentativa: [Build #7](https://github.com/juliermeleal55-stack/X-Nova-OS/actions/runs/44017401587) falhou ao resolver um plugin Gradle antes do empacotamento; [Build #8](https://github.com/juliermeleal55-stack/X-Nova-OS/actions/runs/44019396347) já passou pela compilação das ferramentas e continua em execução. Ainda não há ZIP S10+ validado, nem flash ou boot em hardware. Não infira suporte a SM-G975N, S10e ou variantes Snapdragon.
 
@@ -85,6 +81,4 @@ python3 scripts/verify_reference.py
 python3 scripts/verify_audit.py
 ```
 
-### Créditos e licenças
-
-As integrações próprias não substituem a autoria dos componentes utilizados. Fontes, commits, créditos e licenças de terceiros permanecem nos [manifestos](manifests/), nos arquivos de referência e nas [auditorias técnicas](docs/CROSS-AUDIT.md). Respeite as licenças aplicáveis ao redistribuir código e componentes.
+[Créditos e licenças](CREDITOS.md)
