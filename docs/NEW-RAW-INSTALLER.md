@@ -79,3 +79,9 @@ Há também `integration/new_installer/probe-recovery.sh`, uma sonda opcional se
 - [CI 42697818181](https://github.com/juliermeleal55-stack/X-Nova-OS/actions/runs/42697818181): **SUCCESS**, confirmado após o push.
 - Alpha 3.1 / `42696050466`: confirmado **completed / cancelled**.
 - Somente testes de fontes foram executados depois do cancelamento; nenhum build/publicação de ROM nova foi iniciado nesta etapa.
+
+## Failure reporting
+
+The installer unmounts target partitions that recovery left mounted, prints the
+`ERR_*` lines of the partition check on screen, states whether anything was
+written, and copies its log to `xnova-install-log.txt` beside the ZIP.

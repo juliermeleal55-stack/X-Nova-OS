@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Recovery entrypoint: API-version output-fd ZIP-path. Candidate, not HW validated.
 set -eu
-(set -o pipefail) 2>/dev/null || { echo 'Recovery shell needs pipefail' >&2; exit 1; }
+(set -o pipefail) 2>/dev/null || { case "${2:-}" in ''|*[!0-9]*) :;; *) printf 'ui_print ERROR RECOVERY_SHELL_WITHOUT_PIPEFAIL\n' > "/proc/self/fd/$2";; esac; exit 1; }
 set -o pipefail
 [ "$#" -eq 3 ] || exit 1
 case "$2" in ''|*[!0-9]*) exit 1;; esac
@@ -14,14 +14,15 @@ log=$(mktemp /tmp/xnova-installer-log.XXXXXX) || { printf 'ui_print ERROR LOG_CR
 ui() { printf '%s\n' "$*" >> "$log"; printf 'ui_print %s\nui_print\n' "$*" > "/proc/self/fd/$outfd"; }
 set_progress() { printf 'set_progress %s\n' "$1" > "/proc/self/fd/$outfd"; }
 fail() { ui "ERROR $*; log=$log"; exit 1; }
-for tool in cat mkdir rmdir rm awk tail sed unzip sha256sum dd timeout head stat df readlink mktemp mv sh sync getprop id; do
+for tool in cat mkdir rmdir rm awk tail sed unzip sha256sum dd timeout head stat df readlink mktemp mv sh sync getprop id umount; do
     command -v "$tool" >/dev/null 2>&1 || fail "TOOL_MISSING $tool"
 done
 [ "$(id -u)" = 0 ] || fail NOT_ROOT
-[ "$(getprop ro.boot.em.model)" = "@@TARGET_MODEL@@" ] || fail WRONG_MODEL
+model=$(getprop ro.boot.em.model)
+[ "$model" = "@@TARGET_MODEL@@" ] || fail "WRONG_MODEL detected=$model"
 battery=$(cat /sys/class/power_supply/battery/capacity) || fail BATTERY_READ
 case "$battery" in ''|*[!0-9]*) fail BATTERY_READ;; esac
-[ "$battery" -ge 30 ] || fail BATTERY_LOW_CHARGE_FIRST
+[ "$battery" -ge 30 ] || fail "BATTERY_LOW_CHARGE_FIRST battery=$battery% minimum=30%"
 # Never stage multi-GB images on RAM/tmpfs or silently mount/decrypt userdata.
 awk '$2=="/data" {type=$3} END {exit (type=="")}' /proc/mounts || fail DATA_NOT_MOUNTED
 # The ROM fstab mounts userdata as F2FS only. Refuse before writing; never format here.
@@ -36,7 +37,9 @@ mkdir "$lock" || fail ANOTHER_INSTALLER_OR_STALE_LOCK
 writing=0
 # Before any partition write, staged copies are disposable; afterwards keep them for recovery.
 drop_staged() { rm -f "$stage"/*.img "$stage"/*.partial; }
-trap 'code=$?; [ "$code" -eq 0 ] || [ "$writing" -ne 0 ] || drop_staged; rmdir "$lock" 2>/dev/null || :; if [ "$code" -ne 0 ]; then ui "FAILED: preserve $log and $stage; device may be partially written if write phase started"; fi' EXIT
+# /tmp is lost on reboot, so also leave a copy of the log beside the ZIP.
+save_log() { saved="${zip%/*}/xnova-install-log.txt"; if cat "$log" > "$saved" 2>/dev/null; then ui "Log saved to $saved"; fi; }
+trap 'code=$?; [ "$code" -eq 0 ] || [ "$writing" -ne 0 ] || drop_staged; rmdir "$lock" 2>/dev/null || :; if [ "$code" -ne 0 ]; then if [ "$writing" -eq 0 ]; then ui "FAILED before writing: the phone partitions were NOT changed"; else ui "FAILED during writing: partitions are partially written. Do NOT reboot to system; keep $stage and restore your backup or stock firmware"; fi; save_log || :; fi' EXIT
 trap 'exit 130' INT TERM HUP
 ui "X-Nova RAW installer candidate; log=$log"
 # Tiny ZIP64 entry is deliberately LAST in the package, exercising large ZIP offsets.
@@ -57,6 +60,7 @@ test_hash=$(sha256sum "$stage/tool-test"); output_hash=$(sha256sum "$stage/tool-
 [ "${test_hash%% *}" = "${output_hash%% *}" ] || fail DD_SELF_TEST
 . "$stage/engine.sh"
 validate_manifest
+release_targets
 check_staging_space
 check_targets
 stage_images
