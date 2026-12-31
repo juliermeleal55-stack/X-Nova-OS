@@ -9,7 +9,8 @@ case "$2" in ''|*[!0-9]*) exit 1;; esac
 outfd=$2
 zip=$3
 umask 077
-log=$(mktemp /tmp/xnova-installer.XXXXXX.log) || exit 1
+# busybox/toybox mktemp require the template to END in XXXXXX.
+log=$(mktemp /tmp/xnova-installer-log.XXXXXX) || { printf 'ui_print ERROR LOG_CREATE\n' > "/proc/self/fd/$2"; exit 1; }
 ui() { printf '%s\n' "$*" >> "$log"; printf 'ui_print %s\nui_print\n' "$*" > "/proc/self/fd/$outfd"; }
 set_progress() { printf 'set_progress %s\n' "$1" > "/proc/self/fd/$outfd"; }
 fail() { ui "ERROR $*; log=$log"; exit 1; }

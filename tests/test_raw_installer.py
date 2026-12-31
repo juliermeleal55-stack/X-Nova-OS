@@ -471,6 +471,14 @@ write_images
         for file in (ENGINE, ROOT / 'integration/new_installer/update-binary.sh'):
             subprocess.run(['sh', '-n', str(file)], check=True)
 
+    def test_mktemp_templates_end_in_placeholders(self):
+        # Recovery mktemp rejects suffixes after XXXXXX and the installer dies silently.
+        import re
+        for path in (ROOT / 'integration/new_installer').glob('*.sh'):
+            for template in re.findall(r'mktemp(?: -d)? +([^\s)]+)', path.read_text()):
+                if '/' in template:
+                    self.assertTrue(template.endswith('XXXXXX'), f'{path.name}: {template}')
+
     def test_standalone_probe_never_targets_a_device(self):
         path = ROOT / 'integration/new_installer/probe-recovery.sh'
         text = path.read_text()
