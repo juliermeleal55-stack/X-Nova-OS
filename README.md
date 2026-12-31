@@ -35,10 +35,6 @@ Outros modelos, como S10e, SM-G975N e versões Snapdragon, não são suportados.
 > [!WARNING]
 > A ROM **desativa a criptografia** do `/data`: quem tiver acesso ao aparelho pode ler seus arquivos.
 
-## O que ainda não funciona
-
-Estes recursos ficaram fora do build: troca de resolução (WQHD/FHD/HD), ajustes de HDR, recorte da câmera na barra de status, bypass ICD (KnoxPatch), país do hotspot 5 GHz, Extra Dim, PIN de 4 dígitos com confirmação automática, overlays compactados, Google Fotos ilimitado e gestos por padrão.
-
 ## Para desenvolvedores
 
 [Etapas do build](docs/BUILD-STAGES.md) · [Integração](docs/INTEGRATION.md) · [Pipeline](docs/ALPHA.md) · [Nome do projeto](docs/X-NOVA-OS.md)
