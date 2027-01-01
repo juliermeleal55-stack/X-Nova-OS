@@ -19,6 +19,7 @@ from integration.patch_inventory import inventory
 from integration.patch_preflight import start as start_preflight
 from integration.samloader.metadata import configured_firmwares
 from integration.firmware_check import inspect as inspect_firmware
+from integration.property_contexts import dedupe as dedupe_property_contexts
 from integration.package_inputs import atomic_json, image_caps, load as load_package_inputs, retire
 from integration.raw_images import PROOF_ROOT as RAW_PROOF_ROOT
 from integration.twrp_package import PROOF_ROOT as TWRP_PROOF_ROOT
@@ -436,6 +437,9 @@ def execute(workspace, stage, jobs=1):
                 if stage == 'target':
                     inspect_firmware(workspace)
                 if stage == 'patch':
+                    # A duplicated entry makes init panic before Android starts.
+                    removed = dedupe_property_contexts(out / 'target' / codename / 'work_dir')
+                    print(f'Duplicate property_contexts entries removed: {removed}', flush=True)
                     receipt['static_layout'] = normalize_static_layout(workspace, codename)
             receipt['outputs'] = output_proof(workspace, stage, codename)
             if identity(workspace) != source_id:

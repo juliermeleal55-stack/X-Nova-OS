@@ -425,6 +425,7 @@ EXTRACT_OS_PARTITIONS
                  patch.object(build, 'run_command', side_effect=command), \
                  patch.object(build, 'package_budget', return_value={}), \
                  patch.object(build, 'normalize_static_layout', return_value={}), \
+                 patch.object(build, 'dedupe_property_contexts', return_value=[]), \
                  patch.object(build, '_legacy_package_path', return_value=package_file):
                 with self.assertRaises(ValueError):
                     build.execute(root, 'patch')
