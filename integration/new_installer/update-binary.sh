@@ -48,7 +48,6 @@ ui '************************************'
 ui "X-Nova OS Alpha 3.2 - by Julier"
 ui "One UI 9 | Android 17"
 ui "Modelo: $(getprop ro.boot.em.model)"
-ui "Base: ArtisanROM, OneROM, ExtremeKernel"
 ui '************************************'
 printf 'Log: %s\n' "$log" >> "$log"
 printf 'progress 1.000000 0\n' > "/proc/self/fd/$outfd"
