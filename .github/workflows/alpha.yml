@@ -219,7 +219,8 @@ jobs:
           path: ${{ steps.twrp_package.outputs.path }}
           if-no-files-found: error
           retention-days: 7
-          compression-level: 0
+          # Single file as-is: the download is the flashable ZIP, not a ZIP of it.
+          archive: false
       - name: Upload verified Artisan OTA test artifact
         if: ${{ !inputs.diagnostic_only && inputs.output_format == 'artisan-ota' }}
         uses: actions/upload-artifact@v7.0.2

@@ -38,7 +38,14 @@ writing=0
 drop_staged() { rm -f "$stage"/*.img "$stage"/*.partial; }
 trap 'code=$?; [ "$code" -eq 0 ] || [ "$writing" -ne 0 ] || drop_staged; rmdir "$lock" 2>/dev/null || :; if [ "$code" -ne 0 ]; then ui "FAILED: preserve $log and $stage; device may be partially written if write phase started"; fi' EXIT
 trap 'exit 130' INT TERM HUP
-ui "X-Nova RAW installer candidate; log=$log"
+ui "=============================="
+ui "  X-Nova OS  -  Alpha 3.2"
+ui "  One UI 9  |  Android 17"
+ui "  Modelo: $(getprop ro.boot.em.model)"
+ui "  Mantenedor: Julier"
+ui "=============================="
+printf 'Log: %s\n' "$log" >> "$log"
+printf 'progress 1.000000 0\n' > "/proc/self/fd/$outfd"
 # Tiny ZIP64 entry is deliberately LAST in the package, exercising large ZIP offsets.
 probe=$(timeout 30 unzip -p "$zip" installer/zip64-probe.txt 2>> "$log") || fail ZIP64_UNSUPPORTED
 [ "$probe" = XNOVA_RAW_V1 ] || fail ZIP64_PROBE
@@ -60,9 +67,11 @@ validate_manifest
 check_staging_space
 check_targets
 stage_images
-ui 'All payloads validated. Starting non-atomic partition writes; DO NOT disconnect.'
+ui 'Gravando. NAO desligue nem desconecte.'
 writing=1
 write_images
 drop_staged
-ui "SUCCESS: all images passed readback verification. No boot validation. log=$log"
+show_progress 100 "Concluido"
+ui "SUCCESS - instalado e verificado"
+ui "Faca Format Data antes de ligar"
 # Staged images are removed; logs stay for inspection. No recursive deletion on userdata.

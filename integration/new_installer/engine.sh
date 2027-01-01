@@ -2,6 +2,21 @@
 # X-Nova raw-v1 engine. No automatic mounts, formats, resize or repartition.
 # Caller supplies validated private paths and UI functions. No test-mode bypass.
 abort() { ui "ERROR $*"; exit 1; }
+# Screen shows one text bar per 10%; the TWRP bar moves on every update.
+shown=-1
+done_bytes=0
+total_bytes=0
+show_progress()
+{
+    # $1 = overall percent (0-100), $2 = short label
+    set_progress "$(awk -v p="$1" 'BEGIN {printf "%.6f", p/100}')"
+    step=$(($1 / 10))
+    [ "$step" -gt "$shown" ] || return 0
+    shown=$step
+    bar=$(awk -v s="$step" 'BEGIN {for (i=0;i<10;i++) printf (i<s ? "#" : "-")}')
+    ui "[$bar] $(($step * 10))%  $2"
+}
+percent() { awk -v a="$1" -v w="$2" -v d="$3" -v t="$total_bytes" 'BEGIN {printf "%d", a + (t>0 ? w*d/t : 0)}'; }
 validate_manifest()
 {
     seen=' '
@@ -44,14 +59,19 @@ check_targets()
 )
 stage_images()
 {
+    total_bytes=$(awk '{t += $2} END {printf "%.0f", t}' "$manifest")
+    done_bytes=0
+    show_progress 0 "Preparando"
     while read -r name bytes digest extra; do
-        ui "Validating $name before any device write"
+        ui "Conferindo $name"
         timeout 1800 unzip -p "$zip" "images/$name.img" > "$stage/$name.partial" 2>> "$log" || abort STAGE_EXTRACT
         actual=$(stat -c %s "$stage/$name.partial") || abort STAGE_STAT
         [ "$actual" = "$bytes" ] || abort STAGE_SIZE
         actual_hash=$(sha256sum "$stage/$name.partial") || abort STAGE_HASH_READ
         [ "${actual_hash%% *}" = "$digest" ] || abort STAGE_HASH_MISMATCH
         mv "$stage/$name.partial" "$stage/$name.img" || abort STAGE_RENAME
+        done_bytes=$(awk -v a="$done_bytes" -v b="$bytes" 'BEGIN {printf "%.0f", a+b}')
+        show_progress "$(percent 0 40 "$done_bytes")" "Conferindo"
     done < "$manifest"
 }
 write_one()
@@ -66,7 +86,7 @@ write_one()
         remaining=$((blocks - done_blocks))
         chunk=32
         [ "$remaining" -ge 32 ] || chunk=$remaining
-        ui "Writing $name: next chunk from MiB block $done_blocks (timeout 180s)"
+        printf 'Writing %s: chunk from MiB block %s (timeout 180s)\n' "$name" "$done_blocks" >> "$log"
         if timeout 180 dd if="$stage/$name.img" of="$target" bs=1048576 count="$chunk" skip="$done_blocks" seek="$done_blocks" conv=notrunc,fsync >> "$log" 2>&1; then
             :
         else
@@ -74,20 +94,21 @@ write_one()
             abort "WRITE_CHUNK partition=$name exit=$code (124 means timeout)"
         fi
         done_blocks=$((done_blocks + chunk))
-        ui "$name: completed $done_blocks/$blocks MiB blocks"
-        progress=$(awk -v i="$image_index" -v n="$image_count" -v p="$done_blocks" -v total="$blocks" 'BEGIN {printf "%.6f", (i-1+0.9*p/total)/n}')
-        set_progress "$progress"
+        printf '%s: completed %s/%s MiB blocks\n' "$name" "$done_blocks" "$blocks" >> "$log"
+        partial=$(awk -v d="$done_bytes" -v n="$bytes" -v p="$done_blocks" -v t="$blocks" 'BEGIN {if (p>t) p=t; printf "%.0f", d + 0.9*n*p/t}')
+        show_progress "$(percent 40 60 "$partial")" "Gravando $name"
     done
-    ui "Readback verification: $name"
+    ui "Verificando $name"
     actual_hash=$(timeout 900 head -c "$bytes" "$target" | sha256sum) || abort READBACK_IO
     [ "${actual_hash%% *}" = "$digest" ] || abort READBACK_HASH_MISMATCH
-    ui "Verified on target: $name"
-    progress=$(awk -v i="$image_index" -v n="$image_count" 'BEGIN {printf "%.6f", i/n}')
-    set_progress "$progress"
+    printf 'Verified on target: %s\n' "$name" >> "$log"
+    done_bytes=$(awk -v a="$done_bytes" -v b="$bytes" 'BEGIN {printf "%.0f", a+b}')
+    show_progress "$(percent 40 60 "$done_bytes")" "Gravando"
 }
 write_images()
 {
     image_index=0
+    done_bytes=0
     while read -r name bytes digest extra; do
         # Recheck mounts/capacity immediately before each partition write.
         check_targets || abort TARGET_RECHECK
