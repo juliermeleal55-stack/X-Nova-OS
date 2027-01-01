@@ -38,12 +38,18 @@ writing=0
 drop_staged() { rm -f "$stage"/*.img "$stage"/*.partial; }
 trap 'code=$?; [ "$code" -eq 0 ] || [ "$writing" -ne 0 ] || drop_staged; rmdir "$lock" 2>/dev/null || :; if [ "$code" -ne 0 ]; then ui "FAILED: preserve $log and $stage; device may be partially written if write phase started"; fi' EXIT
 trap 'exit 130' INT TERM HUP
-ui "=============================="
-ui "  X-Nova OS  -  Alpha 3.2"
-ui "  One UI 9  |  Android 17"
-ui "  Modelo: $(getprop ro.boot.em.model)"
-ui "  Mantenedor: Julier"
-ui "=============================="
+ui '************************************'
+ui ' __  __    _   _  _____     ___'
+ui ' \ \/ /   | \ | |/ _ \ \   / / \'
+ui '  \  /___ |  \| | | | \ \ / / _ \'
+ui '  /  \___|| |\  | |_| |\ V / ___ \'
+ui ' /_/\_\   |_| \_|\___/  \_/_/   \_\'
+ui '************************************'
+ui "X-Nova OS Alpha 3.2 - by Julier"
+ui "One UI 9 | Android 17"
+ui "Modelo: $(getprop ro.boot.em.model)"
+ui "Base: ArtisanROM, OneROM, ExtremeKernel"
+ui '************************************'
 printf 'Log: %s\n' "$log" >> "$log"
 printf 'progress 1.000000 0\n' > "/proc/self/fd/$outfd"
 # Tiny ZIP64 entry is deliberately LAST in the package, exercising large ZIP offsets.
@@ -71,7 +77,10 @@ ui 'Gravando. NAO desligue nem desconecte.'
 writing=1
 write_images
 drop_staged
-show_progress 100 "Concluido"
-ui "SUCCESS - instalado e verificado"
-ui "Faca Format Data antes de ligar"
+show_progress 100
+ui '************************************'
+ui 'SUCCESS - X-Nova OS instalado!'
+ui 'Antes de ligar: Wipe > Format Data'
+ui '(apaga o armazenamento interno)'
+ui '************************************'
 # Staged images are removed; logs stay for inspection. No recursive deletion on userdata.
