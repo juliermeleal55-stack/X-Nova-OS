@@ -69,6 +69,12 @@ class S10PlusImportTests(unittest.TestCase):
 
 
 class S10PlusNativePatchTests(unittest.TestCase):
+    def test_module_uses_its_variables_before_unsetting_them(self):
+        script = (s10plus.HERE / 'product_abilist.sh').read_text()
+        before, after = script.split('\nunset NATIVE ', 1)
+        self.assertIn('python3 "$NATIVE" init "$SYSTEM_ROOT/bin/init"', before)
+        self.assertNotIn('$', after)
+
     def test_init_keyword_is_renamed_and_missing_token_refused(self):
         patched = native.ignore_reboot_on_failure(b'a reboot_on_failure b')
         self.assertEqual(patched, b'a xeboot_on_failure b')

@@ -114,7 +114,6 @@ RC
 fi
 python3 "$NATIVE" netd "$SYSTEM_ROOT/bin/netd" || return 1
 LOG_STEP_OUT
-unset NATIVE SYSTEM_ROOT NETBPF_RC NBL_TMP sdhms_output sdhms_model sdhms_region
 
 LOG_STEP_IN "- S10+ 32-bit hardware services (separate runtime in /vendor)"
 IFS=/ read -r legacy_model legacy_region legacy_build <<< "$TARGET_FIRMWARE"
@@ -157,3 +156,5 @@ LOG_STEP_OUT
 
 # A failing service must not reboot the whole phone while the port is being brought up.
 python3 "$NATIVE" init "$SYSTEM_ROOT/bin/init" || return 1
+
+unset NATIVE SYSTEM_ROOT NETBPF_RC NBL_TMP sdhms_output sdhms_model sdhms_region
