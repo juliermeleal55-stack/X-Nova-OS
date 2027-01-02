@@ -173,6 +173,12 @@ else
 fi
 LOG_STEP_OUT
 
+LOG_STEP_IN "- Faster default animations"
+DECODE_APK "system" "system/priv-app/SettingsProvider/SettingsProvider.apk" || return 1
+python3 "$SRC_DIR/integration/branding/animations.py" \
+    "$APKTOOL_DIR/system/priv-app/SettingsProvider/SettingsProvider.apk" || return 1
+LOG_STEP_OUT
+
 # The donor density is meant for a 1080p panel; the S10+ runs at 1440x3040
 # (OneROM TARGET_LCD_DENSITY). Without this everything renders very small.
 for part in system vendor product; do
