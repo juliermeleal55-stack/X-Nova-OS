@@ -152,6 +152,12 @@ for codec_library in "$WORK_DIR"/vendor/lib/omx/*.so "$WORK_DIR/vendor/lib/libst
     patchelf --set-rpath /vendor/lib/s10-runtime32 "$codec_library" || return 1
 done
 rm -rf "$legacy_output"
+extra_libraries="$(bash "$SRC_DIR/integration/onerom/s10plus/extra_services.sh" \
+    "$legacy_source/system/system" "$legacy_source/vendor" "$WORK_DIR/vendor")" || return 1
+while IFS= read -r legacy_library; do
+    [[ -n "$legacy_library" ]] || continue
+    SET_METADATA "vendor" "lib/s10-runtime32/$legacy_library" 0 0 644 "u:object_r:vendor_file:s0"
+done <<< "$extra_libraries"
 LOG_STEP_OUT
 
 # A failing service must not reboot the whole phone while the port is being brought up.

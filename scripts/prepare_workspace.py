@@ -13,6 +13,7 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from integration.targets import DEFAULT_TARGET, TARGETS, TWRP_ROM_TARGETS, select
 from integration.build_policy import apply as apply_build_policy
+from integration.branding.apply import apply as apply_branding
 from integration.framework_policy import install as install_framework
 from integration.preflight_policy import install as install_preflight
 from integration.runtime_paths import install as install_runtime_paths
@@ -542,6 +543,7 @@ def apply_overlay(workspace, codename=DEFAULT_TARGET):
         raise ValueError('RAW-image TWRP ZIP output is limited to the explicit Exynos S10 models')
     onerom_port = import_onerom_sources(workspace, codename)
     shutil.copytree(ROOT / 'integration', workspace / 'integration')
+    apply_branding(workspace)
     # The generated package embeds pinned source/license provenance in its ZIP;
     # make the checked manifests available inside this standalone workspace.
     manifest_destination = workspace / 'manifests'
