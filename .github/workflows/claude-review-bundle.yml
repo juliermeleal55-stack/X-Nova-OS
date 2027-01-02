@@ -20,7 +20,7 @@ jobs:
         id: upload
         uses: actions/upload-artifact@v4
         with:
-          name: X-Nova-Claude-source-and-error-evidence
+          name: ONEXT-Claude-source-and-error-evidence
           path: out/claude-review/package/
           include-hidden-files: true
           if-no-files-found: error

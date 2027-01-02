@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: GPL-3.0-or-later
-"""Validate the final TWRP-installable X-NovaOS ROM ZIP and its private proof."""
+"""Validate the final TWRP-installable ONEXT-OS ROM ZIP and its private proof."""
 import json
 from pathlib import Path
 import sys

@@ -1,5 +1,5 @@
 # Diagnostic authorization: download/extract and test patches, never build ROM.
-name: X-Nova OS S24 FE donor patch diagnostic
+name: ONEXT OS S24 FE donor patch diagnostic
 on:
   push:
     branches: [main]

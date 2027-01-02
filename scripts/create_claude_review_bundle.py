@@ -109,7 +109,7 @@ def collect():
     if not critical:raise ValueError('Original S24 FE diagnostic artifact missing; refusing an evidence-free bundle')
     manifest['complete_for_all_selected_runs']=not manifest['missing']
     save_json(PACKAGE/'MANIFEST.json',manifest)
-    (PACKAGE/'LEIA-ME.md').write_text('''# X-Nova OS — código e evidências para revisão
+    (PACKAGE/'LEIA-ME.md').write_text('''# ONEXT OS — código e evidências para revisão
 
 Abra primeiro `source/docs/LOGICAL-DEX-PROGRESS.md`,
 `source/docs/PATCH-BOOT-CROSS-AUDIT.md` e `source/docs/IMPULSE-UI9-ANALYSIS.md`.

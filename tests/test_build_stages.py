@@ -133,11 +133,11 @@ class StageTests(unittest.TestCase):
     def test_x_novaos_alpha_runs_and_artifacts_use_versioned_build_numbers(self):
         caller = (ROOT / '.github/workflows/s10-alpha-request.yml').read_text()
         reusable = (ROOT / '.github/workflows/alpha.yml').read_text()
-        self.assertIn('X-NovaOS Alpha 3.2 - Build #${{ github.run_number }}', caller)
+        self.assertIn('ONEXT-OS Alpha 3.2 - Build #${{ github.run_number }}', caller)
         self.assertIn('Attempt #${{ github.run_attempt }}', caller)
         self.assertIn("alpha_version: '3.2'", caller)
         self.assertIn('BEYOUD_ALPHA_VERSION: ${{ inputs.alpha_version }}', reusable)
-        self.assertIn('X-NovaOS-${{ inputs.target }}-Alpha-${{ inputs.alpha_version }}', reusable)
+        self.assertIn('ONEXT-OS-${{ inputs.target }}-Alpha-${{ inputs.alpha_version }}', reusable)
         self.assertIn('TWRP-ROM-ZIP-UNTESTED', reusable)
         self.assertIn("'twrp-zip'", (ROOT / 'integration/twrp_package.py').read_text())
 

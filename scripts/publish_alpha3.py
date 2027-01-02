@@ -16,7 +16,7 @@ def release_notes(artifact, repo, run_id, sha):
     if artifact.get('expired') or size <= 0:
         raise ValueError('Missing/expired/empty ROM artifact')
     url = f'https://github.com/{repo}/actions/runs/{run_id}'
-    return f'''# X-Nova OS — Alpha 3.1 S24 FE — SM-G973F — TESTE / UNTESTED
+    return f'''# ONEXT OS — Alpha 3.1 S24 FE — SM-G973F — TESTE / UNTESTED
 
 > **Sem validação de instalação/boot em hardware. Não usar como sistema principal.**
 
@@ -80,7 +80,7 @@ def main():
         path = Path(directory) / 'notes.md'
         path.write_text(notes)
         subprocess.run(['gh', 'release', 'create', tag, '--repo', repo, '--target', sha,
-                        '--prerelease', '--title', 'X-Nova OS — Galaxy S10 — Alpha 3.1 S24 FE — TESTE / UNTESTED',
+                        '--prerelease', '--title', 'ONEXT OS — Galaxy S10 — Alpha 3.1 S24 FE — TESTE / UNTESTED',
                         '--notes-file', str(path)], check=True)
 
 

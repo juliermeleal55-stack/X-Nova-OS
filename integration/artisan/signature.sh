@@ -1,4 +1,4 @@
-# X-Nova scoped platform bridge, derived from ImpulseROM; no global bypass.
+# ONEXT scoped platform bridge, derived from ImpulseROM; no global bypass.
 DECODE_APK "system" "system/framework/services.jar" || exit 1
 APPLY_PATCH "system" "system/framework/services.jar" "$MODPATH/0001-Allow-custom-platform-signature.patch"
 CERT_PREFIX="aosp"

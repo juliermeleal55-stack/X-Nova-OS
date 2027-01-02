@@ -31,7 +31,7 @@ def main():
     repo = os.environ['GH_REPO']
     base = f'https://api.github.com/repos/{repo}'
     headers = {'Authorization': 'Bearer ' + os.environ['GH_TOKEN'],
-               'Accept': 'application/vnd.github+json', 'User-Agent': 'X-Nova-OS-size-publisher'}
+               'Accept': 'application/vnd.github+json', 'User-Agent': 'ONEXT-OS-size-publisher'}
     def metadata(path):
         with urllib.request.urlopen(urllib.request.Request(base + path, headers=headers), timeout=60) as response:
             return json.load(response)

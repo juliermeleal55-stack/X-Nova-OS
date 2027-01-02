@@ -19,7 +19,7 @@ def collect(workspace, destination, alpha_version=None, build_number=None, run_a
     """Validate and label an alpha artifact without rewriting its ZIP bytes.
 
     The optional public identity keeps older/manual local invocations backwards
-    compatible. CI supplies all three values so every requested X-NovaOS build
+    compatible. CI supplies all three values so every requested ONEXT-OS build
     carries its Alpha version, GitHub run number, and retry attempt.
     """
     if alpha_version is not None:
@@ -55,9 +55,9 @@ def collect(workspace, destination, alpha_version=None, build_number=None, run_a
         filename = f'Beyoud-{model}-0.1.0-alpha1{suffix}-UNTESTED.zip'
         display_identity = None
     else:
-        display_identity = f'X-NovaOS Alpha {alpha_version} — build #{build_number}, attempt {run_attempt}'
+        display_identity = f'ONEXT-OS Alpha {alpha_version} — build #{build_number}, attempt {run_attempt}'
         filename = (
-            f'X-NovaOS-{model}-Alpha-{alpha_version}-Build-{build_number}'
+            f'ONEXT-OS-{model}-Alpha-{alpha_version}-Build-{build_number}'
             f'-Attempt-{run_attempt}{suffix}-UNTESTED.zip'
         )
 
@@ -103,7 +103,7 @@ def collect(workspace, destination, alpha_version=None, build_number=None, run_a
         server = os.environ.get('GITHUB_SERVER_URL', 'https://github.com').rstrip('/')
         run_url = f'{server}/{repository}/actions/runs/{run_id}' if repository and run_id else None
         build_info = {
-            'project': 'X-NovaOS',
+            'project': 'ONEXT-OS',
             'version': f'Alpha {alpha_version}',
             'build_number': build_number,
             'run_attempt': run_attempt,

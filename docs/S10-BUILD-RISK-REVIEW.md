@@ -21,7 +21,7 @@ O estado acima é uma fotografia da consulta, não o resultado final. A execuç�
 | Tamanho e layout das partições | Uma ou mais imagens podem exceder o espaço físico do aparelho, ou o build pode ficar sem armazenamento | `content-sized` evita aplicar um limite fixo de repartição no build. Um pacote concluído deve incluir `REQUIRED-IMAGE-SIZES.json`; o dono precisa comparar/reparticionar manualmente antes de qualquer instalação. O workflow/instalador não reparticiona automaticamente. |
 | Inicialização e hardware real | Wi-Fi, câmera, biometria, criptografia, telefonia, recovery ou boot podem falhar mesmo se build e verificações estruturais passarem | Não há teste físico/boot. O pacote é `UNTESTED`; não instalar/flash nem anunciar estabilidade com base no CI. |
 | Retenção do artefato | O ZIP pode expirar no Actions | O artefato do workflow tem retenção de **7 dias** e não é copiado para release. Se houver sucesso, é preciso preservar o artefato e seus hashes dentro desse prazo; nenhuma publicação está autorizada nesta tarefa. |
-| Correção de identidade e nome | Build #23 foi iniciado antes da convenção pública de nomes | O alias `r12s_native` foi mapeado para `essi` e a montagem remota passou. O Build #23 não é renomeado/reiniciado. A numeração/identidade X-NovaOS automatizada aplica-se às próximas execuções. |
+| Correção de identidade e nome | Build #23 foi iniciado antes da convenção pública de nomes | O alias `r12s_native` foi mapeado para `essi` e a montagem remota passou. O Build #23 não é renomeado/reiniciado. A numeração/identidade ONEXT-OS automatizada aplica-se às próximas execuções. |
 
 ## Critério de conclusão
 

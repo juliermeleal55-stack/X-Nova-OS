@@ -1,10 +1,10 @@
-# Numeração e identidade dos builds X-NovaOS
+# Numeração e identidade dos builds ONEXT-OS
 
 ## Fluxo experimental atual — Alpha 3.2
 
 A identidade planejada para o Galaxy S10 normal é:
 
-**X-NovaOS Alpha 3.2 — Build #N — Attempt-A — SM-G973F — TWRP ROM ZIP / UNTESTED**
+**ONEXT-OS Alpha 3.2 — Build #N — Attempt-A — SM-G973F — TWRP ROM ZIP / UNTESTED**
 
 - `N` vem de `github.run_number`; falhas também permanecem registradas.
 - `Attempt-A` vem de `github.run_attempt`, para distinguir retries.

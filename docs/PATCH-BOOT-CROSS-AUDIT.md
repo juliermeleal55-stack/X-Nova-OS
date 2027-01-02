@@ -1,4 +1,4 @@
-# X-Nova OS — patches, comparação de fontes e risco de boot
+# ONEXT OS — patches, comparação de fontes e risco de boot
 
 ## Conclusão executiva
 

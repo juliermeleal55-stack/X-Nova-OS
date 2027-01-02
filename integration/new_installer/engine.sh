@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
-# X-Nova raw-v1 engine. No automatic mounts, formats, resize or repartition.
+# ONEXT raw-v1 engine. No automatic mounts, formats, resize or repartition.
 # It does unmount target partitions that recovery left mounted.
 # Caller supplies validated private paths and UI functions. No test-mode bypass.
 abort() { ui "ERROR $*"; exit 1; }

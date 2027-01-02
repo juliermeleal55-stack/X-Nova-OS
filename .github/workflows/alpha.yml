@@ -1,10 +1,10 @@
-name: X-NovaOS Galaxy S10 Exynos experimental Alpha build
-run-name: "X-NovaOS Alpha ${{ inputs.alpha_version }} - Build #${{ github.run_number }} - Attempt #${{ github.run_attempt }} - ${{ inputs.target }} - ${{ inputs.output_format }} - UNTESTED"
+name: ONEXT-OS Galaxy S10 Exynos experimental Alpha build
+run-name: "ONEXT-OS Alpha ${{ inputs.alpha_version }} - Build #${{ github.run_number }} - Attempt #${{ github.run_attempt }} - ${{ inputs.target }} - ${{ inputs.output_format }} - UNTESTED"
 on:
   workflow_call:
     inputs:
       alpha_version:
-        description: Public X-NovaOS Alpha version, numeric components such as 3.2
+        description: Public ONEXT-OS Alpha version, numeric components such as 3.2
         type: string
         default: '3.2'
       output_format:
@@ -30,7 +30,7 @@ on:
   workflow_dispatch:
     inputs:
       alpha_version:
-        description: Public X-NovaOS Alpha version, numeric components such as 3.2
+        description: Public ONEXT-OS Alpha version, numeric components such as 3.2
         type: string
         required: true
         default: '3.2'
@@ -94,7 +94,7 @@ jobs:
           echo "WORKSPACE=$RUNNER_TEMP/beyoud-workspace" >> "$GITHUB_ENV"
           git config --global user.name "Beyoud Alpha Builder"
           git config --global user.email "beyoud-build@users.noreply.github.com"
-      - name: Record X-NovaOS build identity
+      - name: Record ONEXT-OS build identity
         env:
           ALPHA_VERSION: ${{ inputs.alpha_version }}
         run: |
@@ -103,7 +103,7 @@ jobs:
             exit 1
           fi
           {
-            echo "## X-NovaOS Alpha $ALPHA_VERSION"
+            echo "## ONEXT-OS Alpha $ALPHA_VERSION"
             echo
             echo "- Partition profile: $BEYOUD_PARTITION_LAYOUT (declared build constraint, not a handset measurement)."
             echo "- Build number: #$GITHUB_RUN_NUMBER"
@@ -215,7 +215,7 @@ jobs:
         if: ${{ !inputs.diagnostic_only && inputs.output_format == 'twrp-zip' }}
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: X-NovaOS-${{ inputs.target }}-Alpha-${{ inputs.alpha_version }}-Build-${{ github.run_number }}-Attempt-${{ github.run_attempt }}-TWRP-ROM-ZIP-UNTESTED
+          name: ONEXT-OS-${{ inputs.target }}-Alpha-${{ inputs.alpha_version }}-Build-${{ github.run_number }}-Attempt-${{ github.run_attempt }}-TWRP-ROM-ZIP-UNTESTED
           path: ${{ steps.twrp_package.outputs.path }}
           if-no-files-found: error
           retention-days: 7
@@ -225,7 +225,7 @@ jobs:
         if: ${{ !inputs.diagnostic_only && inputs.output_format == 'artisan-ota' }}
         uses: actions/upload-artifact@v7.0.2
         with:
-          name: X-NovaOS-${{ inputs.target }}-Alpha-${{ inputs.alpha_version }}-Build-${{ github.run_number }}-Attempt-${{ github.run_attempt }}-ARTISAN-OTA-UNTESTED
+          name: ONEXT-OS-${{ inputs.target }}-Alpha-${{ inputs.alpha_version }}-Build-${{ github.run_number }}-Attempt-${{ github.run_attempt }}-ARTISAN-OTA-UNTESTED
           path: ${{ steps.ota_package.outputs.path }}
           if-no-files-found: error
           retention-days: 7

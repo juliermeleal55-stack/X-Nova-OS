@@ -37,7 +37,7 @@ def install(workspace):
     # Validate everything before changing anything.
     for opening in EXCLUDED_BLOCKS:
         pattern = r'(?ms)^' + re.escape(opening) + r'\n.*?^fi\n'
-        text, count = re.subn(pattern, lambda _: f'# X-Nova: excluded on this donor: {opening}\n', text)
+        text, count = re.subn(pattern, lambda _: f'# ONEXT: excluded on this donor: {opening}\n', text)
         if count != 1:
             raise ValueError(f'Unexpected product feature block: {opening}')
     patches = [workspace / name for name in EXCLUDED_PATCHES]

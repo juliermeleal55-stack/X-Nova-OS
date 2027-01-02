@@ -55,7 +55,7 @@ def _package_name(model, partition_layout='stock'):
     run_number = _positive_label('GITHUB_RUN_NUMBER', 'local')
     run_attempt = _positive_label('GITHUB_RUN_ATTEMPT', '1')
     return (
-        f'X-NovaOS-Alpha-{version}-{model}-Build-{run_number}-Attempt-{run_attempt}'
+        f'ONEXT-OS-Alpha-{version}-{model}-Build-{run_number}-Attempt-{run_attempt}'
         f'{layout_suffix}-TWRP-UNTESTED.zip'
     )
 

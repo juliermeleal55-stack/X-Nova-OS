@@ -91,13 +91,13 @@ class AlphaTests(unittest.TestCase):
             with patch.object(alpha, 'load_package_inputs', return_value=package_inputs):
                 alpha.collect(workspace, destination, alpha_version='3.1', build_number=23, run_attempt=2)
 
-            filename = 'X-NovaOS-SM-G973F-Alpha-3.1-Build-23-Attempt-2-UNTESTED.zip'
+            filename = 'ONEXT-OS-SM-G973F-Alpha-3.1-Build-23-Attempt-2-UNTESTED.zip'
             output = destination / filename
             self.assertTrue(output.is_file())
             self.assertEqual(output.read_bytes(), original_zip)
-            self.assertIn('X-NovaOS Alpha 3.1 — build #23, attempt 2', (destination / 'WARNING.txt').read_text())
+            self.assertIn('ONEXT-OS Alpha 3.1 — build #23, attempt 2', (destination / 'WARNING.txt').read_text())
             info = json.loads((destination / 'BUILD-INFO.json').read_text())
-            self.assertEqual(info['project'], 'X-NovaOS')
+            self.assertEqual(info['project'], 'ONEXT-OS')
             self.assertEqual(info['version'], 'Alpha 3.1')
             self.assertEqual(info['build_number'], 23)
             self.assertEqual(info['run_attempt'], 2)

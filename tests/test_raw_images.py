@@ -90,7 +90,7 @@ class RawImageTests(unittest.TestCase):
             'GITHUB_RUN_NUMBER': '42',
             'GITHUB_RUN_ATTEMPT': '2',
             'GITHUB_RUN_ID': '123456',
-            'GITHUB_REPOSITORY': 'owner/X-NovaOS',
+            'GITHUB_REPOSITORY': 'owner/ONEXT-OS',
             'GITHUB_SHA': 'a' * 40,
         }
         return work, inputs, environment

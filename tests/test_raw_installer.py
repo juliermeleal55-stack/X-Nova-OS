@@ -182,7 +182,7 @@ set_progress() { printf 'progress %s\\n' "$*" >> "$log"; }
 
             raw_receipt = root / 'raw-proof.json'
             build_identity = {
-                'project': 'X-NovaOS',
+                'project': 'ONEXT-OS',
                 'format': 'raw-images-only-v1',
                 'target_model': model,
                 'target_codename': codename,

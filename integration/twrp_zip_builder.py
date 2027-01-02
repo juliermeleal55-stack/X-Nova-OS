@@ -172,7 +172,7 @@ def _provenance(records, raw_receipt=None, *, model='SM-G973F', codename='beyond
 def _notices(provenance):
     credits_entry = _credits_entry(provenance['model'], provenance['codename'])
     lines = [
-        'X-NovaOS experimental TWRP ROM ZIP — source and license notices',
+        'ONEXT-OS experimental TWRP ROM ZIP — source and license notices',
         '',
         'This package contains an experimental installer and partition images. It is not hardware-validated.',
         'The TWRP recovery is neither included nor modified. The ZIP is unsigned.',

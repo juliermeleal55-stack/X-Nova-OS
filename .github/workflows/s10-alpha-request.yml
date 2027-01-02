@@ -1,8 +1,8 @@
 # Explicit build request for SM-G973F, authorized by the repository owner.
 # Only editing this request file on the session branch starts another attempt.
 # The build artifact stays in GitHub Actions; this workflow does not publish a release.
-name: Requested X-NovaOS S10 SM-G973F Alpha build
-run-name: "X-NovaOS Alpha 3.2 - Build #${{ github.run_number }} - Attempt #${{ github.run_attempt }} - SM-G973F - TWRP ROM ZIP / UNTESTED"
+name: Requested ONEXT-OS S10 SM-G973F Alpha build
+run-name: "ONEXT-OS Alpha 3.2 - Build #${{ github.run_number }} - Attempt #${{ github.run_attempt }} - SM-G973F - TWRP ROM ZIP / UNTESTED"
 on:
   push:
     branches: [main]

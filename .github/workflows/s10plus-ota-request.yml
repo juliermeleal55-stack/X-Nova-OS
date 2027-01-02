@@ -15,8 +15,8 @@
 # Build #16: keep the Android 17 runtime, add OneROM 32-bit services and init no-reboot fix, merge S10+ boot fixes.
 # Build #17: run the init no-reboot step before its variables are unset (Build #16 preflight failure).
 # Build #18: emit DEX 040 so services.jar loads, guard DEX headers, rename installer to ONEXT OS.
-name: Requested Galaxy S10+ SM-G975F X-NovaOS Alpha TWRP ROM ZIP build
-run-name: "X-NovaOS Alpha 3.2 - Build #${{ github.run_number }} - Attempt #${{ github.run_attempt }} - SM-G975F / beyond2lte - TWRP ROM ZIP / CONTENT-SIZED / NO FIXED SIZE CAP / UNTESTED"
+name: Requested Galaxy S10+ SM-G975F ONEXT-OS Alpha TWRP ROM ZIP build
+run-name: "ONEXT-OS Alpha 3.2 - Build #${{ github.run_number }} - Attempt #${{ github.run_attempt }} - SM-G975F / beyond2lte - TWRP ROM ZIP / CONTENT-SIZED / NO FIXED SIZE CAP / UNTESTED"
 on:
   push:
     branches: [main]

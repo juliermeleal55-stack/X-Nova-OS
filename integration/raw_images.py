@@ -80,7 +80,7 @@ def _build_identity(model, codename, layout):
     server = os.environ.get('GITHUB_SERVER_URL', 'https://github.com').rstrip('/')
     run_url = f'{server}/{repository}/actions/runs/{run_id}' if repository and run_id else None
     return {
-        'project': 'X-NovaOS',
+        'project': 'ONEXT-OS',
         'version': f'Alpha {version}' if version else None,
         'alpha_version': version,
         'build_number': run_number,
@@ -519,7 +519,7 @@ def verify_bundle(bundle, expected_model=None, expected_codename=None, receipt=N
         raise ValueError('Raw image receipt does not describe exactly the delivered images')
 
     build = receipt.get('build')
-    if (not isinstance(build, dict) or build.get('project') != 'X-NovaOS'
+    if (not isinstance(build, dict) or build.get('project') != 'ONEXT-OS'
             or build.get('format') != 'raw-images-only-v1'
             or build.get('target_model') != model or build.get('target_codename') != codename
             or build.get('partition_layout') != receipt.get('partition_layout')

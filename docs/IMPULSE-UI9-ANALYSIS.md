@@ -1,8 +1,8 @@
-# ImpulseROM One UI 9 — análise para o X-Nova OS
+# ImpulseROM One UI 9 — análise para o ONEXT OS
 
 ## Resumo
 
-**A indicação é relevante:** existe uma linha One UI 9 na ImpulseROM, usando o mesmo doador S24 FE `S721BXXSFEZJ1` do diagnóstico X-Nova. A melhor referência não é o README da branch padrão, mas a tag `v1.0-oneui9-alpha1` e a branch `feature/oneui9`.
+**A indicação é relevante:** existe uma linha One UI 9 na ImpulseROM, usando o mesmo doador S24 FE `S721BXXSFEZJ1` do diagnóstico ONEXT. A melhor referência não é o README da branch padrão, mas a tag `v1.0-oneui9-alpha1` e a branch `feature/oneui9`.
 
 O maior achado para nossas falhas é o tratamento de **DEX 041 com várias unidades lógicas no mesmo arquivo físico**. A Impulse enumera e decodifica essas unidades separadamente; nosso adaptador atual percorre os arquivos físicos `.dex`. Isso fornece uma hipótese concreta de decodificação incompleta para as classes centrais não encontradas, ainda não uma causa confirmada no firmware real.
 
@@ -38,7 +38,7 @@ Nome, data embutida, tamanho, hash e relato acima são registros upstream. O ZIP
 
 ## 2. Compatibilidade com o nosso trabalho
 
-| Aspecto | Impulse UI9 | X-Nova atual | Consequência |
+| Aspecto | Impulse UI9 | ONEXT atual | Consequência |
 | --- | --- | --- | --- |
 | Doador principal | S24 FE, `S721BXXSFEZJ1` | Mesmo firmware no diagnóstico | Forte pertinência para ferramentas/framework; não garante mesmo estado final dos JARs |
 | Aparelho alvo | Note10+ `SM-N975F/d2s`, Exynos 9825 | S10 `SM-G973F/beyond1lte`, Exynos 9820 | Não copiar vendor, HWC, kernel ou regras de partição do Note10+ |
@@ -112,4 +112,4 @@ O ramo UI9 também evita copiar o EAD legado acima de API 36. Isso merece análi
 
 Foram preservados **16 arquivos upstream selecionados**, incluindo LICENSE, em [`reference/impulse-ui9`](../reference/impulse-ui9), com revisão, Git blob SHA e tamanho em [`manifests/impulse-ui9-audit.json`](../manifests/impulse-ui9-audit.json). Os scripts são material de referência e não estão sobrepostos ao pipeline ativo. Esta análise complementa o [relatório anterior de patches/boot](PATCH-BOOT-CROSS-AUDIT.md).
 
-Validação desta entrega: **216 testes do repositório passaram em cópia limpa**, sem os quatro diffs locais preexistentes; **205 evidências de auditoria/build** passaram na verificação de hash/tamanho, incluindo as 16 novas referências Impulse. Sintaxe dos scripts shell de referência verificada com `bash -n`, sem executá-los. Esses testes não validam a hipótese DEX no JAR do doador nem o boot da Impulse/X-Nova.
+Validação desta entrega: **216 testes do repositório passaram em cópia limpa**, sem os quatro diffs locais preexistentes; **205 evidências de auditoria/build** passaram na verificação de hash/tamanho, incluindo as 16 novas referências Impulse. Sintaxe dos scripts shell de referência verificada com `bash -n`, sem executá-los. Esses testes não validam a hipótese DEX no JAR do doador nem o boot da Impulse/ONEXT.

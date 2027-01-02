@@ -79,7 +79,7 @@ donor APK/DEX or device tests.
 
 The upstream commit author/integrator is **DaManMikey**. Module-level author
 fields are reproduced in `CREDITS.md`; those fields are not expanded into
-invented per-file authorship. **Julier is credited as creator of X-Nova OS; no
+invented per-file authorship. **Julier is credited as creator of ONEXT OS; no
 OneROM-derived code is attributed to Julier.**
 
 The 191 non-text entries include proprietary/vendor binary assets. Their exact

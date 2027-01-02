@@ -149,10 +149,10 @@ def install(workspace, codename):
     try:
         (destination / 'module.prop').write_text(
             'id=xnova_s10_legacy_init\n'
-            'name=X-Nova S10 legacy vendor initialization\n'
+            'name=ONEXT S10 legacy vendor initialization\n'
             'version=1\n'
             'versionCode=1\n'
-            'author=X-Nova OS contributors\n'
+            'author=ONEXT OS contributors\n'
             'description=Checked import of stock vendor ueventd and RIL property context.\n'
         )
         (destination / 'customize.sh').write_text(
