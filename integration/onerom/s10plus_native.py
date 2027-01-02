@@ -73,18 +73,30 @@ def return_zero(data, symbols):
     return data[:at] + RETURN_ZERO + data[at + len(RETURN_ZERO):]
 
 
+def ignore_reboot_on_failure(data):
+    """Rename the init.rc keyword so init no longer recognises it (as OneROM does)."""
+    old, new = b'reboot_on_failure', b'xeboot_on_failure'
+    if old in data:
+        return data.replace(old, new)
+    if new not in data:
+        raise ValueError('init: reboot_on_failure token was not found')
+    return data
+
+
 def main(argv):
     command = argv[1]
     if command == 'netbpfload' and len(argv) == 4:
         source, destination = argv[2], argv[3]
-    elif command in ('netd', 'stagefright') and len(argv) == (4 if command == 'stagefright' else 3):
+    elif command in ('init', 'netd', 'stagefright') and len(argv) == (4 if command == 'stagefright' else 3):
         source = destination = argv[2]
     else:
-        raise ValueError('usage: netbpfload SRC DST | netd FILE | stagefright FILE ADDRESS')
+        raise ValueError('usage: netbpfload SRC DST | init FILE | netd FILE | stagefright FILE ADDRESS')
     with open(source, 'rb') as stream:
         data = stream.read()
     if command == 'netbpfload':
         data = patch_exact(data, NETBPFLOAD, 'netbpfload')
+    elif command == 'init':
+        data = ignore_reboot_on_failure(data)
     elif command == 'netd':
         data = patch_exact(data, NETD, 'netd')
     else:

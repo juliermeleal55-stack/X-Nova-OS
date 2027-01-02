@@ -1,13 +1,14 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # Adapted from OneROM target/beyond2lte/patches/product_abilist (author: Robertgarciaa),
 # commit a6c1c0f4a746143b594ffa230700fdfbfdca81ea. Only boot and hardware fixes are kept.
-# Left out: the arm64-only legacy32 runtime (Desixtification already ships the 32-bit
-# libraries here), OneROM branding and settings pages, wallpapers, the debug rc that
-# forces ADB on, and the Bixby and resolution-menu extras.
+# Like OneROM, the Android 17 runtime stays in place and the S10 32-bit hardware
+# services run from their own closure in /vendor/lib/s10-runtime32.
+# Left out: OneROM branding and settings pages, wallpapers, the debug rc that forces
+# ADB on, and the Bixby and resolution-menu extras.
 NATIVE="$SRC_DIR/integration/onerom/s10plus_native.py"
 SYSTEM_ROOT="$WORK_DIR/system/system"
 
-for required in bin/netd etc/init/netbpfload.rc etc/init/hw/init.rc etc/ueventd.rc \
+for required in bin/init bin/netd etc/init/netbpfload.rc etc/init/hw/init.rc etc/ueventd.rc \
         etc/selinux/plat_file_contexts apex/com.google.android.tethering_compressed.apex \
         lib64/libui.so lib64/libstagefright.so \
         priv-app/SamsungDeviceHealthManagerService/SamsungDeviceHealthManagerService.apk; do
@@ -114,3 +115,45 @@ fi
 python3 "$NATIVE" netd "$SYSTEM_ROOT/bin/netd" || return 1
 LOG_STEP_OUT
 unset NATIVE SYSTEM_ROOT NETBPF_RC NBL_TMP sdhms_output sdhms_model sdhms_region
+
+LOG_STEP_IN "- S10+ 32-bit hardware services (separate runtime in /vendor)"
+IFS=/ read -r legacy_model legacy_region legacy_build <<< "$TARGET_FIRMWARE"
+legacy_source="$FW_DIR/${legacy_model}_${legacy_region}"
+legacy_output="$(mktemp -d)"
+bash "$MODPATH/legacy32/stage-runtime.sh" "$legacy_source/system/system" "$legacy_source/vendor" "$legacy_output" || return 1
+mkdir -p "$legacy_output/vendor/lib" "$legacy_output/vendor/bin/hw"
+mv "$legacy_output/lib" "$legacy_output/vendor/lib/s10-runtime32"
+mv "$legacy_output/bin/s10-linker32" "$legacy_output/vendor/bin/s10-linker32"
+mv "$legacy_output/bin/android.hardware.audio.service" "$legacy_output/vendor/bin/hw/android.hardware.audio.service"
+mv "$legacy_output/bin/s10-soundtrigger32" "$legacy_output/vendor/bin/hw/s10-soundtrigger32"
+mv "$legacy_output/bin/s10-bluetooth-audio64" "$legacy_output/vendor/bin/hw/s10-bluetooth-audio64"
+mv "$legacy_output/bin/android.hardware.media.omx@1.0-service" "$legacy_output/vendor/bin/hw/android.hardware.media.omx@1.0-service"
+mv "$legacy_output/bin/vendor.samsung.hardware.camera.provider@4.0-service" "$legacy_output/vendor/bin/hw/vendor.samsung.hardware.camera.provider@4.0-service"
+ADD_TO_WORK_DIR "$legacy_output" "vendor" "lib/s10-runtime32" 0 0 755 "u:object_r:vendor_file:s0" || return 1
+for legacy_library in "$WORK_DIR/vendor/lib/s10-runtime32/"*; do
+    SET_METADATA "vendor" "lib/s10-runtime32/${legacy_library##*/}" 0 0 644 "u:object_r:vendor_file:s0"
+done
+cp "$legacy_source/system/system/lib/libGLESv1_CM.so" "$WORK_DIR/vendor/lib/libGLESv1_CM.so" || return 1
+SET_METADATA "vendor" "lib/libGLESv1_CM.so" 0 0 644 "u:object_r:vendor_file:s0"
+ADD_TO_WORK_DIR "$legacy_output" "vendor" "bin/s10-linker32" 0 2000 755 "u:object_r:system_linker_exec:s0" || return 1
+ADD_TO_WORK_DIR "$legacy_output" "vendor" "bin/hw/android.hardware.audio.service" 0 2000 755 "u:object_r:hal_audio_default_exec:s0" || return 1
+ADD_TO_WORK_DIR "$legacy_output" "vendor" "bin/hw/s10-soundtrigger32" 0 2000 755 "u:object_r:hal_audio_default_exec:s0" || return 1
+ADD_TO_WORK_DIR "$legacy_output" "vendor" "bin/hw/s10-bluetooth-audio64" 0 2000 755 "u:object_r:hal_audio_default_exec:s0" || return 1
+ADD_TO_WORK_DIR "$legacy_output" "vendor" "bin/hw/android.hardware.media.omx@1.0-service" 0 2000 755 "u:object_r:mediacodec_exec:s0" || return 1
+ADD_TO_WORK_DIR "$legacy_output" "vendor" "bin/hw/vendor.samsung.hardware.camera.provider@4.0-service" 0 2000 755 "u:object_r:hal_camera_default_exec:s0" || return 1
+ADD_TO_WORK_DIR "$MODPATH" "vendor" "etc/init/android.hardware.media.omx@1.0-service.rc" 0 0 644 "u:object_r:vendor_configs_file:s0" || return 1
+if [[ -f "$WORK_DIR/vendor/etc/init/android.hardware.audio.service.rc" ]]; then
+    if ! grep -q 'setenv LD_LIBRARY_PATH' "$WORK_DIR/vendor/etc/init/android.hardware.audio.service.rc"; then
+        sed -i '/service vendor.audio-hal/a\    setenv LD_LIBRARY_PATH /vendor/lib/s10-runtime32:/vendor/lib:/vendor/lib/hw' \
+            "$WORK_DIR/vendor/etc/init/android.hardware.audio.service.rc"
+    fi
+fi
+for codec_library in "$WORK_DIR"/vendor/lib/omx/*.so "$WORK_DIR/vendor/lib/libstagefright_softomx_plugin.so" "$WORK_DIR"/vendor/lib/hw/camera.*.so "$WORK_DIR/vendor/lib/hw/gralloc.exynos9820.so" "$WORK_DIR"/vendor/lib/hw/*audio*.so "$WORK_DIR"/vendor/lib/hw/audio.*.so; do
+    [[ -f "$codec_library" ]] || continue
+    patchelf --set-rpath /vendor/lib/s10-runtime32 "$codec_library" || return 1
+done
+rm -rf "$legacy_output"
+LOG_STEP_OUT
+
+# A failing service must not reboot the whole phone while the port is being brought up.
+python3 "$NATIVE" init "$SYSTEM_ROOT/bin/init" || return 1

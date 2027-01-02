@@ -19,6 +19,8 @@ COMMIT = 'a6c1c0f4a746143b594ffa230700fdfbfdca81ea'
 MANIFEST = ROOT / 'manifests/onerom-s10plus.json'
 HERE = Path(__file__).resolve().parent / 's10plus'
 TARGET = PurePosixPath('target/beyond2lte')
+DESIXTIFICATION = 'unica/patches/_desixtification/customize.sh'
+DESIXTIFICATION_BLOB = '315832e4efa68cd713470901527b7cc0f5b3483e'
 # The only upstream file that replaces one already in the workspace.
 CAMERA = 'target/beyond2lte/patches/camera/system/cameradata/camera-feature.xml'
 CAMERA_REPLACED = ROOT / 'reference/artisan-s10' / CAMERA
@@ -98,6 +100,11 @@ def install(workspace, *, source_root=None, manifest=MANIFEST):
     with tempfile.TemporaryDirectory() as temporary:
         source_root = Path(source_root) if source_root else fetch(Path(temporary) / 'onerom')
         contents = _verified(source_root, data['files'])
+    swap = workspace / DESIXTIFICATION
+    if swap.is_symlink() or not swap.is_file() or blob_id(swap.read_bytes()) != DESIXTIFICATION_BLOB:
+        raise ValueError('S10+ runtime-swap module differs from the reviewed one')
+    _write(workspace, DESIXTIFICATION, (HERE / 'desixtification.sh').read_bytes(),
+           replaces=swap.read_bytes())
     for relative, content in contents.items():
         if relative == CAMERA:
             _write(workspace, relative, content, replaces=CAMERA_REPLACED.read_bytes())

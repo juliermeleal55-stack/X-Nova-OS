@@ -53,6 +53,31 @@
       "size": 2808
     },
     {
+      "path": "target/beyond2lte/patches/product_abilist/legacy32/bind-foundation.py",
+      "sha": "fa544c1857aeee044c1694bbeb67665d2f78c954",
+      "size": 1422
+    },
+    {
+      "path": "target/beyond2lte/patches/product_abilist/legacy32/soundtrigger_host.c",
+      "sha": "02f281df8331db5c683ab49d92c29ced2c697141",
+      "size": 2183
+    },
+    {
+      "path": "target/beyond2lte/patches/product_abilist/legacy32/stage-runtime.sh",
+      "sha": "2b192ea5ae6312b8fa2c7645f727a4ff56ea299c",
+      "size": 5026
+    },
+    {
+      "path": "target/beyond2lte/patches/product_abilist/legacy32/start.S",
+      "sha": "0d2e795cb84c045f2adad8f8735e60d7c1b24d5f",
+      "size": 524
+    },
+    {
+      "path": "target/beyond2lte/patches/product_abilist/legacy32/start64.S",
+      "sha": "dca68df05ff9b90cdbda30decf4388d21736164a",
+      "size": 361
+    },
+    {
       "path": "target/beyond2lte/patches/product_abilist/sdhms/prepare-policies.py",
       "sha": "e09b613008a91fa31cc5e73ca73519251428c26e",
       "size": 2570
@@ -88,14 +113,29 @@
       "size": 1567
     },
     {
+      "path": "target/beyond2lte/patches/product_abilist/system/etc/init/init.s10-bluetooth-audio.rc",
+      "sha": "93281e340f7f7a73c47757de83e508b1c183f9a8",
+      "size": 363
+    },
+    {
       "path": "target/beyond2lte/patches/product_abilist/system/etc/init/init.s10-connectivity-overlay.rc",
       "sha": "9155fe90ed1418fa43fc19cb6930f77cc4e3f7b6",
       "size": 118
     },
     {
+      "path": "target/beyond2lte/patches/product_abilist/system/etc/init/init.s10-soundtrigger.rc",
+      "sha": "60c712a4b371ca085806d425ac59d7b7eeb7e6f0",
+      "size": 357
+    },
+    {
       "path": "target/beyond2lte/patches/product_abilist/system/etc/sysconfig/onerom-camera-api.xml",
       "sha": "24f4c363acec9a2007bd2b69c0397b3c2d13de37",
       "size": 129
+    },
+    {
+      "path": "target/beyond2lte/patches/product_abilist/vendor/etc/init/android.hardware.media.omx@1.0-service.rc",
+      "sha": "b94df3ea3a7f516395667a0ba3efabe114f16ea4",
+      "size": 353
     },
     {
       "path": "target/beyond2lte/patches/statusbar_cutout/customize.sh",

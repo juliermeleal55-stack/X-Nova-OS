@@ -5,10 +5,15 @@ import shutil
 import struct
 import tempfile
 import unittest
+from unittest import mock
 
 from integration.onerom import s10plus, s10plus_native as native
 
 
+SWAP = b'fixture runtime swap\n'
+
+
+@mock.patch.object(s10plus, 'DESIXTIFICATION_BLOB', s10plus.blob_id(SWAP))
 class S10PlusImportTests(unittest.TestCase):
     def tree(self, root):
         source, workspace = root / 'source', root / 'workspace'
@@ -25,11 +30,14 @@ class S10PlusImportTests(unittest.TestCase):
         camera = workspace / s10plus.CAMERA
         camera.parent.mkdir(parents=True)
         shutil.copyfile(s10plus.CAMERA_REPLACED, camera)
+        swap = workspace / s10plus.DESIXTIFICATION
+        swap.parent.mkdir(parents=True)
+        swap.write_bytes(SWAP)
         return source, workspace, fake
 
-    def test_manifest_excludes_debug_runtime_and_branding(self):
+    def test_manifest_excludes_debug_and_branding(self):
         paths = [row['path'] for row in s10plus.load_manifest()['files']]
-        for unwanted in ('init.s10-debug.rc', 'legacy32', 'settings-native', 'wallpaper', '/disable', 'beyond1lte'):
+        for unwanted in ('init.s10-debug.rc', 'settings-native', 'wallpaper', '/disable', 'beyond1lte'):
             self.assertFalse([p for p in paths if unwanted in p], unwanted)
         self.assertIn('target/beyond2lte/patches/product_abilist/gralloc2/system/lib64/libui.so', paths)
 
@@ -43,6 +51,9 @@ class S10PlusImportTests(unittest.TestCase):
                 self.assertTrue((patches / module / 'customize.sh').is_file(), module)
             self.assertTrue((workspace / s10plus.CAMERA).read_bytes().startswith(b'fixture'))
             self.assertEqual(result['commit'], s10plus.COMMIT)
+            swap = (workspace / s10plus.DESIXTIFICATION).read_text()
+            self.assertNotIn('ADD_TO_WORK_DIR', swap)
+            self.assertIn('SET_PROP "vendor" "ro.zygote" "zygote64"', swap)
 
     def test_changed_upstream_or_base_file_is_refused(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -58,6 +69,13 @@ class S10PlusImportTests(unittest.TestCase):
 
 
 class S10PlusNativePatchTests(unittest.TestCase):
+    def test_init_keyword_is_renamed_and_missing_token_refused(self):
+        patched = native.ignore_reboot_on_failure(b'a reboot_on_failure b')
+        self.assertEqual(patched, b'a xeboot_on_failure b')
+        self.assertEqual(native.ignore_reboot_on_failure(patched), patched)
+        with self.assertRaises(ValueError):
+            native.ignore_reboot_on_failure(b'other')
+
     def test_exact_sites_are_patched_once_and_anything_else_is_refused(self):
         for patches in (native.NETD, native.NETBPFLOAD):
             original = b'\0' * 8 + b''.join(old + b'\0' * 4 for old, _new in patches)
