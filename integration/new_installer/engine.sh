@@ -1,5 +1,6 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 # X-Nova raw-v1 engine. No automatic mounts, formats, resize or repartition.
+# It does unmount target partitions that recovery left mounted.
 # Caller supplies validated private paths and UI functions. No test-mode bypass.
 abort() { ui "ERROR $*"; exit 1; }
 # Only the native TWRP bar shows progress; the screen keeps one line per step.
@@ -33,16 +34,41 @@ validate_manifest()
     # Boot is written last. Reject a reordered manifest rather than infer intent.
     [ "$(tail -n 1 "$manifest" | awk '{print $1}')" = boot ] || abort MANIFEST_BOOT_ORDER
 }
+mount_table() { cat /proc/mounts; }
+# Recovery often keeps system/vendor/product mounted. Unmounting destroys nothing;
+# the guard below still refuses to write if a target stays mounted.
+release_targets()
+{
+    while read -r name bytes digest extra; do
+        wanted=$(readlink -f "$device_base/$name") || continue
+        # Newest mounts first, so stacked/bind mounts are released in order.
+        mount_table | awk '{a[NR] = $1 " " $2} END {for (i = NR; i > 0; i--) print a[i]}' |
+        while read -r source point; do
+            case "$source" in /*) ;; *) continue ;; esac
+            resolved=$(readlink -f "$source") || continue
+            [ "$resolved" = "$wanted" ] || continue
+            ui "Unmounting $name ($point)"
+            umount "$point" >> "$log" 2>&1 || ui "Could not unmount $point"
+        done
+    done < "$manifest"
+}
+# Show WHY the read-only guard refused, not only an error code.
+report_guard()
+{
+    [ -f "$stage/layout.log" ] || return 0
+    awk '/^ERR_/' "$stage/layout.log" | while read -r line; do ui "$line"; done
+}
 check_staging_space()
 {
     available=$(df -Pk "$stage" | awk 'NR==2 {printf "%.0f", $4 * 1024}')
     case "$available" in ''|*[!0-9]*) abort STAGING_SPACE_READ;; esac
-    awk -v free="$available" '{total += $2} END {exit !(free >= total + 67108864)}' "$manifest" || abort STAGING_SPACE_SMALL
+    needed=$(awk '{total += $2} END {printf "%.0f", total + 67108864}' "$manifest")
+    awk -v free="$available" -v need="$needed" 'BEGIN {exit !(free >= need)}' || abort "STAGING_SPACE_SMALL /data free_bytes=$available needed_bytes=$needed (free space; old /data/local/tmp/xnova-stage.* folders count)"
 }
 check_targets()
 (
     # The existing read-only guard checks ALL capacities/mounts before any write.
-    PARTITION_CHECK_LOG="$stage/layout.log" sh "$guard" "$device_base" >> "$log" 2>&1 || abort TARGET_GUARD
+    PARTITION_CHECK_LOG="$stage/layout.log" sh "$guard" "$device_base" >> "$log" 2>&1 || { report_guard; abort TARGET_GUARD; }
     resolved_seen=' '
     while read -r name bytes digest extra; do
         device=$(readlink -f "$device_base/$name") || abort TARGET_RESOLVE

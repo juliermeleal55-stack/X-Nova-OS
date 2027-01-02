@@ -137,8 +137,8 @@ def _provenance(records, raw_receipt=None, *, model='SM-G973F', codename='beyond
         raise ValueError('TWRP ZIP provenance target is not an approved exact Exynos model')
     if (model, codename) == ('SM-G975F', 'beyond2lte'):
         onerom_credit = (
-            'OneROM: limited shared Exynos 9820 compatibility reference for this SM-G975F/beyond2lte candidate; '
-            'target/beyond1lte patch modules are not imported or activated. See the target-scoped credits file.'
+            'OneROM: shared Exynos 9820 reference plus selected target/beyond2lte fixes (Robertgarciaa) for this '
+            'SM-G975F candidate; target/beyond1lte patch modules are not imported or activated. See the target-scoped credits file.'
         )
     else:
         onerom_credit = 'OneROM: pinned target and Exynos adaptation; retain its GPL notices and per-file credits.'

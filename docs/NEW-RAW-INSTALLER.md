@@ -23,10 +23,10 @@ Na Alpha 3, a desmontagem Edify incondicional de `/system` introduzida pela inte
 - Exige `/data` já montado como **F2FS** (o fstab da ROM não monta ext4). Cria staging privado em `/data/local/tmp`, rejeita symlinks e confere espaço livre para TODAS as imagens mais reserva. Não extrai imagens de vários GB para RAM e não monta/formata/decripta dados automaticamente.
 - Testa ZIP64 com uma entrada pequena colocada no final do arquivo, testa opções exatas de dd em arquivo privado e exige shell com pipefail.
 - **Antes da primeira gravação:** valida manifesto, nomes/duplicações/ordem, capacidades, mounts e colisões de aliases; extrai TODOS os payloads, confere tamanho e SHA256. Falha de ZIP, espaço, ferramenta ou hash termina antes de escrever partições.
-- Reutiliza o helper de capacidade somente-leitura já testado, agora incluindo boot/dtbo. Alvo ainda montado, ausente ou sem capacidade legível bloqueia. Não chama unmount em aliases inexistentes.
+- Reutiliza o helper de capacidade somente-leitura já testado, agora incluindo boot/dtbo. Alvo ainda montado, ausente ou sem capacidade legível bloqueia. Antes disso, desmonta as partições de destino que o recovery deixou montadas.
 - Escrita em trechos de **32 MiB**, com `fsync`, progresso após cada trecho e timeout de 180 s por chamada. Código 124 fica identificado como timeout. Capacidade/mounts são rechecados antes de cada partição.
 - **Leitura de volta** do número exato de bytes e SHA256 após cada imagem, com timeout. Só passa à próxima partição se a verificação for bem-sucedida. DTBO/boot ficam no final; boot obrigatoriamente por último.
-- Mantém log de fases/comandos em `/tmp/xnova-installer.*.log` e staging privado em `/data/local/tmp/xnova-stage.*`. Nenhum log usa número de série deliberadamente. Remove as imagens do staging no sucesso ou em falha anterior à gravação; após falha durante a gravação, preserva tudo. Não faz limpeza recursiva de userdata.
+- Mantém log de fases/comandos em `/tmp/xnova-installer-log.*` e staging privado em `/data/local/tmp/xnova-stage.*`. Nenhum log usa número de série deliberadamente. Remove as imagens do staging no sucesso ou em falha anterior à gravação; após falha durante a gravação, preserva tudo. Não faz limpeza recursiva de userdata.
 
 ## Limites e riscos ainda existentes
 
@@ -79,3 +79,9 @@ Há também `integration/new_installer/probe-recovery.sh`, uma sonda opcional se
 - [CI 42697818181](https://github.com/juliermeleal55-stack/X-Nova-OS/actions/runs/42697818181): **SUCCESS**, confirmado após o push.
 - Alpha 3.1 / `42696050466`: confirmado **completed / cancelled**.
 - Somente testes de fontes foram executados depois do cancelamento; nenhum build/publicação de ROM nova foi iniciado nesta etapa.
+
+## Failure reporting
+
+The installer unmounts target partitions that recovery left mounted, prints the
+`ERR_*` lines of the partition check on screen, states whether anything was
+written, and copies its log to `xnova-install-log.txt` beside the ZIP.

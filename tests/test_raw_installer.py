@@ -17,6 +17,42 @@ ENGINE = ROOT / 'integration/new_installer/engine.sh'
 
 
 class RawInstallerTests(unittest.TestCase):
+    def test_mounted_targets_are_released_newest_first(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            images, package, records, stage = self.fixtures(root)
+            (root / 'targets').mkdir()
+            target = root / 'targets/system'
+            target.write_bytes(b'')
+            result = self.shell(root, package, stage, '''
+umount() { printf 'umount %s\\n' "$1" >> "$log"; }
+mount_table() { printf '%s /system_root ext4 ro 0 0\\n%s /system ext4 ro 0 0\\ntmpfs /tmp tmpfs rw 0 0\\n' "$device_base/system" "$device_base/system"; }
+release_targets
+''')
+            self.assertEqual(result.returncode, 0, result.stderr)
+            calls = [line for line in (stage / 'log').read_text().splitlines() if line.startswith('umount ')]
+            self.assertEqual(calls, ['umount /system', 'umount /system_root'])
+
+    def test_guard_and_space_refusals_say_why(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            images, package, records, stage = self.fixtures(root)
+            (stage / 'guard.sh').write_text('echo "ERR_TOO_SMALL partition=system" > "$PARTITION_CHECK_LOG"; echo "OK other" >> "$PARTITION_CHECK_LOG"; exit 1\n')
+            result = self.shell(root, package, stage, 'guard="$stage/guard.sh"\ncheck_targets\n')
+            self.assertNotEqual(result.returncode, 0)
+            log = (stage / 'log').read_text()
+            self.assertIn('ERR_TOO_SMALL partition=system', log)
+            self.assertNotIn('OK other', log)
+            (stage / 'log').unlink()
+            result = self.shell(root, package, stage, 'df() { printf "h\\nx 1 1 1 1 /data\\n"; }\ncheck_staging_space\n')
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn('STAGING_SPACE_SMALL /data free_bytes=1024 needed_bytes=', (stage / 'log').read_text())
+
+    def test_failure_log_is_copied_beside_the_zip(self):
+        script = (ROOT / 'integration/new_installer/update-binary.sh').read_text()
+        self.assertIn('xnova-install-log.txt', script)
+        self.assertLess(script.index('release_targets'), script.index('check_targets'))
+
     def test_bare_fdt_is_not_a_kernel_dt_table_image(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

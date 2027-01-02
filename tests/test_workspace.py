@@ -143,6 +143,7 @@ class WorkspaceTests(unittest.TestCase):
                 patch.object(prepare, 'install_s10plus_kernel_builder', return_value={'status': 'pinned-kernel-hook-active'}),
                 patch.object(prepare, 'disable_s10plus_postinstall', return_value={'status': 'excluded-unreviewed-postinstall'}),
                 patch.object(prepare, 'install_onerom', return_value={'repository': 'test', 'commit': 'test', 'upstream_disabled_modules': []}),
+                patch.object(prepare, 'install_s10plus_fixes', return_value={'commit': 'test'}),
                 patch.object(prepare, 'install_donor_exclusions'),
             ):
                 prepare.apply_overlay(workspace, 'beyond2lte')

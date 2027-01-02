@@ -17,6 +17,7 @@ from integration.framework_policy import install as install_framework
 from integration.preflight_policy import install as install_preflight
 from integration.runtime_paths import install as install_runtime_paths
 from integration.onerom.install import install as install_onerom
+from integration.onerom.s10plus import install as install_s10plus_fixes
 from integration.onerom_port import import_onerom_sources
 from integration.s10_compat import install as install_s10_compat
 from integration.donor_exclusions import install as install_donor_exclusions
@@ -578,6 +579,8 @@ def apply_overlay(workspace, codename=DEFAULT_TARGET):
     else:
         s10_compatibility = None
         onerom = install_onerom(workspace, codename)
+        if codename == 'beyond2lte':
+            onerom['s10plus_fixes'] = install_s10plus_fixes(workspace)
     install_donor_exclusions(workspace)
     target = workspace / 'target' / codename / 'config.sh'
     text = target.read_text()

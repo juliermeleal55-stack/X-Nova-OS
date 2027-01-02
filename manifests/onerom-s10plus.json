@@ -1,0 +1,121 @@
+{
+  "repository": "https://github.com/DaDevMikey/OneROM.git",
+  "commit": "a6c1c0f4a746143b594ffa230700fdfbfdca81ea",
+  "license": "GPL-3.0-or-later",
+  "authors": [
+    "Robertgarciaa",
+    "DaManMikey"
+  ],
+  "files": [
+    {
+      "path": "target/beyond2lte/dvfs/siop_model.xml",
+      "sha": "16badd0761ef34261c5739a3993d86664793507e",
+      "size": 13201
+    },
+    {
+      "path": "target/beyond2lte/patches/camera/system/cameradata/camera-feature.xml",
+      "sha": "5fdf62cba3c1e6224090131dad677ef66a304bfe",
+      "size": 21613
+    },
+    {
+      "path": "target/beyond2lte/patches/cutout/assets/punch_hole_ic_b2.json",
+      "sha": "3cf459a42a3e3a24819433e9093352261b784c62",
+      "size": 3555
+    },
+    {
+      "path": "target/beyond2lte/patches/cutout/assets/punch_hole_ic_b2_whitebg.json",
+      "sha": "0908293d137cd745543dd627ff50429a37fe9492",
+      "size": 3562
+    },
+    {
+      "path": "target/beyond2lte/patches/product_abilist/connectivity/0001-Require-local-network-event-ringbuffer.patch",
+      "sha": "88ed3a3b2abb0a2f6c7e81bcc279d09ce2d72372",
+      "size": 722
+    },
+    {
+      "path": "target/beyond2lte/patches/product_abilist/connectivity/0002-Require-loopback-metrics-ringbuffer.patch",
+      "sha": "b4c2063bf6d80c1de3f00b6305aa4125aaa04e8e",
+      "size": 760
+    },
+    {
+      "path": "target/beyond2lte/patches/product_abilist/gralloc2/libui_shim.S",
+      "sha": "6e98af13fe782151e808356d4af510a069ab8cc9",
+      "size": 2158
+    },
+    {
+      "path": "target/beyond2lte/patches/product_abilist/gralloc2/system/lib64/libui.so",
+      "sha": "c4ef76e881847230258c028132e4369aa17d820d",
+      "size": 526777
+    },
+    {
+      "path": "target/beyond2lte/patches/product_abilist/gralloc2/system/lib64/libui_shim.so",
+      "sha": "192eea693d280b2e6c325609cf2d91e88856bc3f",
+      "size": 2808
+    },
+    {
+      "path": "target/beyond2lte/patches/product_abilist/sdhms/prepare-policies.py",
+      "sha": "e09b613008a91fa31cc5e73ca73519251428c26e",
+      "size": 2570
+    },
+    {
+      "path": "target/beyond2lte/patches/product_abilist/smali/system/framework/framework.jar/0001-Supply-S10-SDHMS-policy-assets.patch",
+      "sha": "4b980e866fc43b45ac701715c1255f54205f6ef5",
+      "size": 2301
+    },
+    {
+      "path": "target/beyond2lte/patches/product_abilist/smali/system/framework/services.jar/0001-Avoid-dialog-settings-lookup-before-system-ready.patch",
+      "sha": "3f2594366e2b58a15b46c63259204f7ef3527ad4",
+      "size": 783
+    },
+    {
+      "path": "target/beyond2lte/patches/product_abilist/smali/system/framework/services.jar/0003-Fix-camera-cutout-policy-and-disable-AppZygote.patch",
+      "sha": "714b58ae1446a5c6ac993df3ca7a0d1926a4d12e",
+      "size": 816
+    },
+    {
+      "path": "target/beyond2lte/patches/product_abilist/smali/system_ext/priv-app/SystemUI/SystemUI.apk/0001-Reserve-S10-right-corner-cutout-space.patch",
+      "sha": "78b857106e06554c2fb41d83f473ed5f5a17867b",
+      "size": 2069
+    },
+    {
+      "path": "target/beyond2lte/patches/product_abilist/smali/system_ext/priv-app/SystemUI/SystemUI.apk/0003-Fix-S10-fingerprint-sensor-high-position.patch",
+      "sha": "4bca1060361a1266bb824dcb025369e38039bacb",
+      "size": 1400
+    },
+    {
+      "path": "target/beyond2lte/patches/product_abilist/smali/system_ext/priv-app/SystemUI/SystemUI.apk/0004-Fix-S10-keyguard-fingerprint-margin.patch",
+      "sha": "bd463b6333d59d627428d802914b5a035e194730",
+      "size": 1567
+    },
+    {
+      "path": "target/beyond2lte/patches/product_abilist/system/etc/init/init.s10-connectivity-overlay.rc",
+      "sha": "9155fe90ed1418fa43fc19cb6930f77cc4e3f7b6",
+      "size": 118
+    },
+    {
+      "path": "target/beyond2lte/patches/product_abilist/system/etc/sysconfig/onerom-camera-api.xml",
+      "sha": "24f4c363acec9a2007bd2b69c0397b3c2d13de37",
+      "size": 129
+    },
+    {
+      "path": "target/beyond2lte/patches/statusbar_cutout/customize.sh",
+      "sha": "975ba05f1597b038287082cf11dd30302b4d4b31",
+      "size": 1346
+    },
+    {
+      "path": "target/beyond2lte/patches/statusbar_cutout/module.prop",
+      "sha": "c891f28f3c7f352598dbb9d9574d2a4cc9a92e61",
+      "size": 168
+    },
+    {
+      "path": "target/beyond2lte/patches/statusbar_cutout/port_keyguard_carrier.py",
+      "sha": "81fee52a8064fc23c2240c8355c9e36170dbadfe",
+      "size": 7892
+    },
+    {
+      "path": "target/beyond2lte/patches/statusbar_cutout/port_statusbar_cutout.py",
+      "sha": "c23b02ae58443c38704b6bc2f0c48cff81c7785e",
+      "size": 7927
+    }
+  ]
+}
