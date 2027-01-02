@@ -42,13 +42,13 @@ save_log() { saved="${zip%/*}/xnova-install-log.txt"; if cat "$log" > "$saved" 2
 trap 'code=$?; [ "$code" -eq 0 ] || [ "$writing" -ne 0 ] || drop_staged; rmdir "$lock" 2>/dev/null || :; if [ "$code" -ne 0 ]; then if [ "$writing" -eq 0 ]; then ui "FAILED before writing: the phone partitions were NOT changed"; else ui "FAILED during writing: partitions are partially written. Do NOT reboot to system; keep $stage and restore your backup or stock firmware"; fi; save_log || :; fi' EXIT
 trap 'exit 130' INT TERM HUP
 ui '************************************'
-ui ' __  __    _   _  _____     ___'
-ui ' \ \/ /   | \ | |/ _ \ \   / / \'
-ui '  \  /___ |  \| | | | \ \ / / _ \'
-ui '  /  \___|| |\  | |_| |\ V / ___ \'
-ui ' /_/\_\   |_| \_|\___/  \_/_/   \_\'
+ui '  ___  _   _ _______  _______'
+ui ' / _ \| \ | | ____\ \/ /_   _|'
+ui '| | | |  \| |  _|  \  /  | |'
+ui '| |_| | |\  | |___ /  \  | |'
+ui ' \___/|_| \_|_____/_/\_\ |_|'
 ui '************************************'
-ui "X-Nova OS Alpha 3.2 - by Julier"
+ui "ONEXT OS Alpha 3.2 - by Julier"
 ui "One UI 9 | Android 17"
 ui "Modelo: $(getprop ro.boot.em.model)"
 ui '************************************'
@@ -82,7 +82,7 @@ write_images
 drop_staged
 show_progress 100
 ui '************************************'
-ui 'SUCCESS - X-Nova OS instalado!'
+ui 'SUCCESS - ONEXT OS instalado!'
 ui 'Antes de ligar: Wipe > Format Data'
 ui '(apaga o armazenamento interno)'
 ui '************************************'

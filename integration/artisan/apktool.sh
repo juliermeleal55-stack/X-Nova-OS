@@ -96,6 +96,10 @@ BUILD()
                 exit 1
             fi
 
+            # Smali writes a malformed header for API 35 (DEX 041), which ART
+            # refuses to load. Each unit is standalone, so emit DEX 040.
+            if (( DEX_API_LEVEL > 34 )); then DEX_API_LEVEL=34; fi
+
             if [[ "$d" == *"/smali" ]]; then
                 DEX_FILENAME="classes.dex"
             else
@@ -128,6 +132,8 @@ BUILD()
 
     local FILE_NAME
     FILE_NAME="$(basename "$INPUT_FILE")"
+
+    python3 "$SRC_DIR/integration/dex_header_check.py" "$OUTPUT_PATH/dist/$FILE_NAME" || exit 1
 
     if [[ "$INPUT_FILE" == *".apk" ]]; then
         local CERT_PREFIX="aosp"

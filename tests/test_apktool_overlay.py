@@ -128,10 +128,11 @@ smali() {
                 script.write_text(harness + mock + build + '\nINPUT_FILE="$1"; OUTPUT_PATH="$2"; THREAD_COUNT=1; BUILD\n')
                 assembled = subprocess.run(['bash', str(script), str(source), str(output)], text=True, capture_output=True)
                 self.assertEqual(assembled.returncode, 0, assembled.stderr)
-                self.assertEqual((output / 'classes.dex').read_text(), expected['smali'])
-                self.assertEqual((output / 'classes2.dex').read_text(), expected['smali_classes2'])
+                # Input DEX 041 maps to API 35 for decoding but is assembled as DEX 040.
+                self.assertEqual((output / 'classes.dex').read_text(), str(min(int(expected['smali']), 34)))
+                self.assertEqual((output / 'classes2.dex').read_text(), str(min(int(expected['smali_classes2']), 34)))
                 if 'smali_classes3' in expected:
-                    self.assertEqual((output/'classes3.dex').read_text(),expected['smali_classes3'])
+                    self.assertEqual((output/'classes3.dex').read_text(),str(min(int(expected['smali_classes3']), 34)))
 
 
     def test_failed_earlier_dex_worker_cannot_be_hidden_by_last_success(self):

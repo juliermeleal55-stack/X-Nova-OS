@@ -1,26 +1,26 @@
 <div align="center">
 
-# X-Nova OS
+# ONEXT OS
 
 **Uma nova energia para o Galaxy S10**
 
 ![Exynos 9820](https://img.shields.io/badge/Exynos-9820-1f6feb)
 ![Instalação](https://img.shields.io/badge/instala%C3%A7%C3%A3o-TWRP-6e40c9)
-![Status](https://img.shields.io/badge/status-n%C3%A3o%20testada-d29922)
+![Status](https://img.shields.io/badge/status-boot%20em%20testes-d29922)
 
 </div>
 
-**X** é o 10 romano, do Galaxy S10. **Nova** vem de supernova: energia renovada.
+Antes chamada de **X-Nova OS**.
 
 > [!CAUTION]
-> ROM experimental, **ainda não testada em aparelho**. Ela pode não ligar. Instale por sua conta e risco.
+> ROM experimental. No S10+ ela **já começa a iniciar** (chega à animação do Android), mas **ainda não chega à tela inicial**. Instale por sua conta e risco.
 
 ## Aparelhos
 
 | Modelo | Codinome | Situação |
 | :--- | :--- | :--- |
 | Galaxy S10 (SM-G973F) | `beyond1lte` | Em desenvolvimento |
-| Galaxy S10+ (SM-G975F) | `beyond2lte` | ZIP gerado (5,57 GB), com menos apps. Exige partições maiores |
+| Galaxy S10+ (SM-G975F) | `beyond2lte` | Boot em testes: ainda não chega à tela inicial. Exige partições maiores |
 
 Outros modelos, como S10e, SM-G975N e versões Snapdragon, não são suportados.
 
