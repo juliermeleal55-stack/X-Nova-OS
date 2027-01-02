@@ -173,6 +173,36 @@ else
 fi
 LOG_STEP_OUT
 
+LOG_STEP_IN "- Launcher smoothness (adapted from OneROM)"
+SMOOTH="$SRC_DIR/integration/onerom/s10plus_smooth.py"
+# Frame pacing and rendering.
+SET_PROP "vendor" "debug.sf.enable_gl_backpressure" "0" || return 1
+SET_PROP "vendor" "debug.sf.disable_backpressure" "1" || return 1
+SET_PROP "vendor" "renderthread.skia.reduceopstasksplitting" "true" || return 1
+SET_PROP "vendor" "debug.hwui.render_dirty_regions" "false" || return 1
+SET_PROP "vendor" "debug.hwui.skia_tracing_enabled" "false" || return 1
+SET_PROP "vendor" "debug.hwui.skia_use_perfetto_track_events" "false" || return 1
+# Keep apps in memory without thrashing (8 GB RAM).
+SET_PROP "product" "ro.lmk.use_psi" "true" || return 1
+SET_PROP "product" "ro.lmk.thrashing_limit" "30" || return 1
+SET_PROP "product" "ro.lmk.thrashing_limit_decay" "50" || return 1
+SET_PROP "product" "ro.lmk.swap_free_low_percentage" "15" || return 1
+SET_PROP "product" "ro.lmk.psi_partial_stall_ms" "70" || return 1
+SET_PROP "product" "ro.lmk.psi_complete_stall_ms" "500" || return 1
+# Background app optimization stays on the little cores.
+SET_PROP "system" "dalvik.vm.background-dex2oat-threads" "2" || return 1
+SET_PROP "system" "dalvik.vm.background-dex2oat-cpu-set" "0,1,2,3" || return 1
+if [[ -f "$SYSTEM_ROOT/etc/task_profiles.json" ]]; then
+    python3 "$SMOOTH" cpuset "$SYSTEM_ROOT/etc/task_profiles.json" || return 1
+fi
+if [[ -f "$SYSTEM_ROOT/priv-app/EnvironmentAdaptiveDisplay/EnvironmentAdaptiveDisplay.apk" ]]; then
+    DECODE_APK "system" "system/priv-app/EnvironmentAdaptiveDisplay/EnvironmentAdaptiveDisplay.apk" || return 1
+    python3 "$SMOOTH" sead \
+        "$APKTOOL_DIR/system/priv-app/EnvironmentAdaptiveDisplay/EnvironmentAdaptiveDisplay.apk/AndroidManifest.xml" || return 1
+fi
+unset SMOOTH
+LOG_STEP_OUT
+
 # The donor density is meant for a 1080p panel; the S10+ runs at 1440x3040
 # (OneROM TARGET_LCD_DENSITY). Without this everything renders very small.
 for part in system vendor product; do
