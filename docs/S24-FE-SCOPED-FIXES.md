@@ -4,7 +4,7 @@
 
 ## Evidência real, sem novo firmware
 
-O [replay 42438490691](https://github.com/juliermeleal55-stack/X-Nova-OS/actions/runs/42438490691), código `0a5ae6b`, reutilizou os snapshots do diagnóstico **42433286986**. Cada input foi recuperado pelo SHA-256 original antes de aplicar a integração em cópia temporária. [Resultados individuais e identificação da execução](evidence/s24fe-scoped-fixes-replay.json).
+O [replay 42438490691](https://github.com/juliermeleal55-stack/ONEXT-OS/actions/runs/42438490691), código `0a5ae6b`, reutilizou os snapshots do diagnóstico **42433286986**. Cada input foi recuperado pelo SHA-256 original antes de aplicar a integração em cópia temporária. [Resultados individuais e identificação da execução](evidence/s24fe-scoped-fixes-replay.json).
 
 | Integração ativa | Resultado no input real retido |
 | --- | --- |

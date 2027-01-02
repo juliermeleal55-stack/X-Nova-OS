@@ -11,7 +11,7 @@ import stat
 import subprocess
 import zipfile
 
-REPOSITORY='juliermeleal55-stack/X-Nova-OS'
+REPOSITORY='juliermeleal55-stack/ONEXT-OS'
 RUNS=[42374299228,42408707845,42412918817,42419957346,
       42431093976,42431154284,42431632481,42431773264,42432014268,42433286986]
 ROOT=Path('out/claude-review')

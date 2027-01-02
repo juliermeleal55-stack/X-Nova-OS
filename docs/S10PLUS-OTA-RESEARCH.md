@@ -1,7 +1,7 @@
 # Galaxy S10+ (beyond2lte) — pesquisa de OTA legado
 
 > **Fluxo candidato atual:** após comparar com o build completo S10 Alpha 3.2
-> [#27](https://github.com/juliermeleal55-stack/X-Nova-OS/actions/runs/43487807246),
+> [#27](https://github.com/juliermeleal55-stack/ONEXT-OS/actions/runs/43487807246),
 > a solicitação **SM-G975F/beyond2lte** usa `twrp-zip` e o mesmo perfil
 > `content-sized`, doador S24 FE fixado, base Artisan e tolerância experimental
 > a falhas de patch. A configuração/overlay Artisan beyond2lte e a guarda exata
@@ -70,7 +70,7 @@ ZIP validado.
 
 ## Resultados de CI e estratégia de build
 
-O run [43628169508](https://github.com/juliermeleal55-stack/X-Nova-OS/actions/runs/43628169508)
+O run [43628169508](https://github.com/juliermeleal55-stack/ONEXT-OS/actions/runs/43628169508)
 (Build #2) passou pela validação de integração, compilação das ferramentas,
 download/extracção verificados dos firmwares S721B/EUX e G975F/AUT e pelos
 checks de identidade/layout. O preflight estrito parou antes da compilação de
@@ -83,7 +83,7 @@ O download desse artifact via `gh run download` terminou em `EOF` no host extern
 de armazenamento do Actions. As anotações confirmam as falhas, mas não fornecem
 aqui o relatório integral. O ZIP Alpha 3 original segue sem inspeção.
 
-O run [43633658007](https://github.com/juliermeleal55-stack/X-Nova-OS/actions/runs/43633658007)
+O run [43633658007](https://github.com/juliermeleal55-stack/ONEXT-OS/actions/runs/43633658007)
 (Build #3) ativou explicitamente a tolerância experimental. O preflight percorreu
 43 módulos e 54 tentativas de patch, registrando 15 falhas como
 `experimental-with-failures` (não como sucesso; boot não validado). A continuação
@@ -115,11 +115,11 @@ boot.
 
 ## Estado do build TWRP/RAW vigente
 
-A [Build #7](https://github.com/juliermeleal55-stack/X-Nova-OS/actions/runs/44017401587)
+A [Build #7](https://github.com/juliermeleal55-stack/ONEXT-OS/actions/runs/44017401587)
 falhou no passo de compilação das ferramentas: Gradle não resolveu
 `com.vanniktech.maven.publish:0.33.0`. O erro ocorreu antes de baixar os
 firmwares ou criar pacote; validação ZIP e upload não foram executados. A
-repetição [Build #8](https://github.com/juliermeleal55-stack/X-Nova-OS/actions/runs/44019396347)
+repetição [Build #8](https://github.com/juliermeleal55-stack/ONEXT-OS/actions/runs/44019396347)
 passou pela compilação das ferramentas e estava baixando firmware no último
 check. Ainda não existe ZIP S10+ validado. O workflow de validação do commit
 `3626d2f` passou; isso não prova o build, compatibilidade, instalação ou boot.

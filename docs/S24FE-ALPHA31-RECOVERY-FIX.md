@@ -42,6 +42,6 @@ O fluxo diagnóstico anterior `42637545811` terminou com falha na etapa de valid
 ## Execução iniciada
 
 - Código da correção: `ee6adac`.
-- [Alpha 3.1 — build e publicação condicionada, execução 42696050466](https://github.com/juliermeleal55-stack/X-Nova-OS/actions/runs/42696050466): **queued** na última consulta; geração/publicação ainda não confirmadas.
-- [CI de fontes 42696049801](https://github.com/juliermeleal55-stack/X-Nova-OS/actions/runs/42696049801): queued na mesma consulta.
+- [Alpha 3.1 — build e publicação condicionada, execução 42696050466](https://github.com/juliermeleal55-stack/ONEXT-OS/actions/runs/42696050466): **queued** na última consulta; geração/publicação ainda não confirmadas.
+- [CI de fontes 42696049801](https://github.com/juliermeleal55-stack/ONEXT-OS/actions/runs/42696049801): queued na mesma consulta.
 - Aviso de defeito confirmado adicionado à pré-release Alpha 3 anterior, sem modificar seus arquivos.

@@ -79,7 +79,7 @@ imagens requeridas para beyond1lte são `system`, `vendor`, `product`, `boot`,
 `system_ext` fica em `system` conforme a configuração.
 
 As execuções Alpha 3.2 #25 e #26 falharam em problemas diferentes de kernel/DTB.
-A execução seguinte, [Build #27](https://github.com/juliermeleal55-stack/X-Nova-OS/actions/runs/43487807246),
+A execução seguinte, [Build #27](https://github.com/juliermeleal55-stack/ONEXT-OS/actions/runs/43487807246),
 concluiu com sucesso: etapas completas do build, validação do TWRP ZIP e upload
 foram todas `success`. O artifact `14075714047` tem 7.382.847.089 bytes; seu
 conteúdo não foi baixado neste sandbox, portanto o que se afirma é o resultado
@@ -90,7 +90,7 @@ Consulte [BUILD-STAGES.md](BUILD-STAGES.md).
 ## Solicitação separada do S10+ — SM-G975F / beyond2lte
 
 A requisição S10+ foi comparada com o build completo S10 Alpha 3.2 bem-sucedido
-[Build #27](https://github.com/juliermeleal55-stack/X-Nova-OS/actions/runs/43487807246).
+[Build #27](https://github.com/juliermeleal55-stack/ONEXT-OS/actions/runs/43487807246).
 Versão, doador S24 FE fixado, base Artisan, pipeline TWRP/RAW, tolerância
 experimental de falhas de patch e perfil `content-sized` estão alinhados; o
 alvo/codename, assets Artisan beyond2lte, hook de kernel e guarda de modelo do
@@ -101,11 +101,11 @@ ZIP faz pré-checagem somente-leitura com os tamanhos reais das imagens e a
 capacidade atual. Isso não verifica a tabela física do aparelho, instalação,
 flash ou boot. O build S10+ continua experimental e não testado em hardware.
 
-A [Build #7](https://github.com/juliermeleal55-stack/X-Nova-OS/actions/runs/44017401587)
+A [Build #7](https://github.com/juliermeleal55-stack/ONEXT-OS/actions/runs/44017401587)
 faliu ao compilar ferramentas: o Gradle não resolveu
 `com.vanniktech.maven.publish:0.33.0`. A falha ocorreu antes de baixar firmwares
 ou criar pacote; validação do ZIP e upload foram ignorados. A nova tentativa,
-[Build #8](https://github.com/juliermeleal55-stack/X-Nova-OS/actions/runs/44019396347),
+[Build #8](https://github.com/juliermeleal55-stack/ONEXT-OS/actions/runs/44019396347),
 passou pela compilação das ferramentas e estava baixando o firmware doador no
 último check. Ainda não há ZIP S10+ validado. O workflow de validação de fontes
 para o commit `3626d2f` concluiu com sucesso; isso não substitui o build.

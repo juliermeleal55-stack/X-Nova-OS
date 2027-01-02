@@ -76,7 +76,7 @@ Há também `integration/new_installer/probe-recovery.sh`, uma sonda opcional se
 ### Registro final desta etapa
 
 - Código do candidato: `6e1849d`.
-- [CI 42697818181](https://github.com/juliermeleal55-stack/X-Nova-OS/actions/runs/42697818181): **SUCCESS**, confirmado após o push.
+- [CI 42697818181](https://github.com/juliermeleal55-stack/ONEXT-OS/actions/runs/42697818181): **SUCCESS**, confirmado após o push.
 - Alpha 3.1 / `42696050466`: confirmado **completed / cancelled**.
 - Somente testes de fontes foram executados depois do cancelamento; nenhum build/publicação de ROM nova foi iniciado nesta etapa.
 

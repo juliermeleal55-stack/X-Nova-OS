@@ -2,7 +2,7 @@
 
 ## Snapshot da execução acompanhada
 
-- Workflow: [run 43117943493](https://github.com/juliermeleal55-stack/X-Nova-OS/actions/runs/43117943493), **Build #23 / Attempt 1**.
+- Workflow: [run 43117943493](https://github.com/juliermeleal55-stack/ONEXT-OS/actions/runs/43117943493), **Build #23 / Attempt 1**.
 - Código testado pelo runner: `573a466a0a0b1645166edc3768ac291fc8cf2e6d`.
 - Alvo: **SM-G973F / beyond1lte**; base de build Artisan, integração OneROM e doador S24 FE SM-S721B/EUX.
 - Na consulta desta revisão, `Validate integration`, dependências do host, montagem do S10, inicialização das dependências, SmartDownload e verificação de metadados passaram. **`Compile build tools` ainda estava em andamento.** Nenhum download/extrato final de firmware doador/alvo, patch, kernel, imagem, ZIP ou upload do artefato tinha sido confirmado.

@@ -2,7 +2,7 @@
 
 > **Registro histórico do diagnóstico completo.** Quatro destas falhas receberam adaptações ativas e passaram posteriormente no replay dos inputs reais. Veja [correções de assinatura, DualAP e SoundPicker](S24-FE-SCOPED-FIXES.md). O diagnóstico completo não foi reexecutado; os números abaixo permanecem os daquela execução.
 
-Diagnóstico [42433286986](https://github.com/juliermeleal55-stack/X-Nova-OS/actions/runs/42433286986), código `98128c9`. Coleta concluída com **experimental-with-failures**. A leitura [42437306068](https://github.com/juliermeleal55-stack/X-Nova-OS/actions/runs/42437306068) recuperou o relatório do artefato original, sem baixar firmware de novo. [Evidência JSON com resultados individuais e erros limitados aos últimos 600 caracteres](evidence/s24fe-logical-dex-diagnostic.json).
+Diagnóstico [42433286986](https://github.com/juliermeleal55-stack/ONEXT-OS/actions/runs/42433286986), código `98128c9`. Coleta concluída com **experimental-with-failures**. A leitura [42437306068](https://github.com/juliermeleal55-stack/ONEXT-OS/actions/runs/42437306068) recuperou o relatório do artefato original, sem baixar firmware de novo. [Evidência JSON com resultados individuais e erros limitados aos últimos 600 caracteres](evidence/s24fe-logical-dex-diagnostic.json).
 
 ## Resultado comparado
 
@@ -98,7 +98,7 @@ As alternativas upstream reavaliadas em snapshots são candidatos, não uma alte
 
 ## Reavaliação dos candidatos nas evidências novas
 
-Além da leitura do relatório, a execução [42437408373](https://github.com/juliermeleal55-stack/X-Nova-OS/actions/runs/42437408373) reexecutou alternativas em cópias temporárias dos snapshots, exigindo os SHA-256 exatos registrados no diagnóstico. Não baixou firmware e não alterou o pipeline de patches ativos. [Resultado JSON](evidence/s24fe-logical-dex-candidate-replay.json).
+Além da leitura do relatório, a execução [42437408373](https://github.com/juliermeleal55-stack/ONEXT-OS/actions/runs/42437408373) reexecutou alternativas em cópias temporárias dos snapshots, exigindo os SHA-256 exatos registrados no diagnóstico. Não baixou firmware e não alterou o pipeline de patches ativos. [Resultado JSON](evidence/s24fe-logical-dex-candidate-replay.json).
 
 | Candidato | Resultado isolado no snapshot novo |
 | --- | --- |

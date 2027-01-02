@@ -53,4 +53,4 @@ Ainda não há resultado deste build, instalação ou boot validado. O Alpha ant
 
 ## Execução iniciada
 
-Build completo [42439039231](https://github.com/juliermeleal55-stack/X-Nova-OS/actions/runs/42439039231), revisão `1d6a34e`. Na primeira conferência o job `build / alpha` estava em andamento, a etapa **Validate integration passou**, e o runner instalava as dependências. Ainda não havia kernel, imagem ou ZIP concluído; o resultado final deve ser lido nessa execução, não presumido por esta autorização.
+Build completo [42439039231](https://github.com/juliermeleal55-stack/ONEXT-OS/actions/runs/42439039231), revisão `1d6a34e`. Na primeira conferência o job `build / alpha` estava em andamento, a etapa **Validate integration passou**, e o runner instalava as dependências. Ainda não havia kernel, imagem ou ZIP concluído; o resultado final deve ser lido nessa execução, não presumido por esta autorização.

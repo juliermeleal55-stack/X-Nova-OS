@@ -10,7 +10,7 @@ Foram encontradas alternativas upstream que realmente se aplicam aos snapshots d
 
 ## 1. Evidência e escopo
 
-- Diagnóstico real: [42419957346](https://github.com/juliermeleal55-stack/X-Nova-OS/actions/runs/42419957346), código `c3b6b4842408696ed6f722c79b4de9502e7381eb`.
+- Diagnóstico real: [42419957346](https://github.com/juliermeleal55-stack/ONEXT-OS/actions/runs/42419957346), código `c3b6b4842408696ed6f722c79b4de9502e7381eb`.
 - Resultado: **47 módulos, 45 tentativas, 26 aplicações sem falha, 19 falhas de patch e 2 falhas de módulo**. Estado `experimental-with-failures`.
 - Da lista histórica de 19: **2 passaram, 13 falharam, 4 não foram executados**. Há **6 falhas novas**, mantendo 19 falhas atuais no total. Ver [resultados individuais](S24-FE-PATCH-RESULTS.md).
 - A coleta pulou kernel, reconstrução de APKs/JARs, imagens e ZIP. Não houve teste de instalação, boot, desbloqueio ou hardware.
@@ -108,11 +108,11 @@ Não é correto remover uma classe porque “o patch é opcional” e deixar `in
 
 O script [`scripts/replay_upstream_candidates.py`](../scripts/replay_upstream_candidates.py) reconstitui cada input por **SHA-256 registrado no diagnóstico**, usa uma cópia temporária e aplica a alternativa upstream com resolução estrita de descritor/contexto. Inputs ausentes ou classes adicionais não capturadas viram **indisponível**, nunca “passou”. Nenhum snapshot Samsung foi incluído nesta documentação/Git; a saída publicada contém somente resultados/metadados e provas limitadas de constantes.
 
-A primeira rodada, [42431632481](https://github.com/juliermeleal55-stack/X-Nova-OS/actions/runs/42431632481), testou 8 candidatos: **3 aplicaram, 2 foram rejeitados e 3 ficaram sem input suficiente**. A rodada seguinte inclui hotspot e verifica conservadoramente a origem dos booleanos de fingerprint. A checagem de constantes só aceita registrador definido por constante no bloco de entrada e sem escrita divergente antes do campo; caso contrário informa `unknown`, não adivinha que v2/v3 significam true/false.
+A primeira rodada, [42431632481](https://github.com/juliermeleal55-stack/ONEXT-OS/actions/runs/42431632481), testou 8 candidatos: **3 aplicaram, 2 foram rejeitados e 3 ficaram sem input suficiente**. A rodada seguinte inclui hotspot e verifica conservadoramente a origem dos booleanos de fingerprint. A checagem de constantes só aceita registrador definido por constante no bloco de entrada e sem escrita divergente antes do campo; caso contrário informa `unknown`, não adivinha que v2/v3 significam true/false.
 
 ### Achado decisivo: o patch pode aplicar e inverter o comportamento desejado
 
-Na rodada [42431773264](https://github.com/juliermeleal55-stack/X-Nova-OS/actions/runs/42431773264), os 9 candidatos upstream tiveram **4 aplicações, 2 rejeições e 3 indisponíveis**. O teste de constantes do SystemUI mostrou:
+Na rodada [42431773264](https://github.com/juliermeleal55-stack/ONEXT-OS/actions/runs/42431773264), os 9 candidatos upstream tiveram **4 aplicações, 2 rejeições e 3 indisponíveis**. O teste de constantes do SystemUI mostrou:
 
 | Campo em LsRune | Antes | Depois do patch OneROM |
 | --- | --- | --- |
@@ -135,7 +135,7 @@ A verificação do replay também reconhece uma constante imediatamente anterior
 
 ### Resultado final do replay, sem nova coleta de firmware
 
-Execução [42432014268](https://github.com/juliermeleal55-stack/X-Nova-OS/actions/runs/42432014268), código `4f01d546bb1d9a760b658e06d89bae38ba7ff2d0`. Resultado completo: [`evidência JSON`](evidence/s24fe-upstream-candidate-replay.json).
+Execução [42432014268](https://github.com/juliermeleal55-stack/ONEXT-OS/actions/runs/42432014268), código `4f01d546bb1d9a760b658e06d89bae38ba7ff2d0`. Resultado completo: [`evidência JSON`](evidence/s24fe-upstream-candidate-replay.json).
 
 | Candidato | Resultado de aplicação no input exato | Decisão/limite |
 | --- | --- | --- |
@@ -187,6 +187,6 @@ Não houve alteração de kernel/vendor/câmera nativa, reparticionamento autom�
 
 - **216 testes passaram** em uma cópia limpa do commit com as alterações desta análise; os quatro diffs locais preexistentes e não relacionados foram preservados e não participaram dessa validação.
 - **69 referências Artisan, 37 referências adicionais e 189 evidências de auditoria/build** verificadas por hash/tamanho; as 104 novas evidências de comparação estão incluídas nas 189.
-- Verificação de fontes da revisão com as correções ópticas no GitHub: [42432014258](https://github.com/juliermeleal55-stack/X-Nova-OS/actions/runs/42432014258), **sucesso**; replay final [42432014268](https://github.com/juliermeleal55-stack/X-Nova-OS/actions/runs/42432014268), **sucesso como coleta**, com resultados individuais acima.
+- Verificação de fontes da revisão com as correções ópticas no GitHub: [42432014258](https://github.com/juliermeleal55-stack/ONEXT-OS/actions/runs/42432014258), **sucesso**; replay final [42432014268](https://github.com/juliermeleal55-stack/ONEXT-OS/actions/runs/42432014268), **sucesso como coleta**, com resultados individuais acima.
 - Os testes do repositório incluem fixtures e smoke tests de ferramentas. Não significam que os APKs/JARs Android 17 modificados tenham sido reconstruídos ou validados no ART do doador.
 - As alternativas Extreme Extra Dim/SystemUI e OneROM hotspot ficam **como evidência de candidatos**, não ativadas automaticamente. A primeira ainda exige conferir compositor/vendor e Settings; a segunda remove também uma checagem de permissão e não deve ser incorporada cegamente.

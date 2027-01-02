@@ -327,14 +327,14 @@ Validação limpa: 170 testes PASS; 69 Artisan, 37 OneROM e 64 evidências de
 auditoria PASS. Testes incluem o payload system que falhou anteriormente,
 um cabeçalho sparse sintético de 12 GiB, requisitos/instalador dimensionados
 pela imagem e rótulo/sidecar da coleta. Esses fixtures não são imagens reais.
-O [Actions Alpha 3.2 #27](https://github.com/juliermeleal55-stack/X-Nova-OS/actions/runs/43487807246)
+O [Actions Alpha 3.2 #27](https://github.com/juliermeleal55-stack/ONEXT-OS/actions/runs/43487807246)
 concluiu o build S10 normal, a validação do TWRP ZIP e o upload; isso não valida
 flash ou boot em hardware.
 
 ## Correção vigente do S10+ — paridade com o build S10 Alpha 3.2 #27
 
 A solicitação **SM-G975F/beyond2lte** foi comparada com o build S10 normal
-[Alpha 3.2 #27](https://github.com/juliermeleal55-stack/X-Nova-OS/actions/runs/43487807246).
+[Alpha 3.2 #27](https://github.com/juliermeleal55-stack/ONEXT-OS/actions/runs/43487807246).
 O alvo/codename é a única mudança no selector; versão, doador S24 FE exato,
 base Artisan, execução completa, tolerância experimental aos erros registrados
 e perfil `content-sized` correspondem. A configuração/overlay Artisan beyond2lte,
@@ -353,10 +353,10 @@ material de pesquisa não selecionado; não demonstram o layout físico do G975F
 nem equivalência com ArtisanROM. Isso não confirma compatibilidade, instalação
 ou boot em hardware.
 
-O Actions [Build #7](https://github.com/juliermeleal55-stack/X-Nova-OS/actions/runs/44017401587)
+O Actions [Build #7](https://github.com/juliermeleal55-stack/ONEXT-OS/actions/runs/44017401587)
 falhou ao compilar as ferramentas porque o Gradle não resolveu
 `com.vanniktech.maven.publish:0.33.0`; não chegou ao download de firmware,
 empacotamento, validação ZIP ou upload. A repetição sem alterar as entradas,
-[Build #8](https://github.com/juliermeleal55-stack/X-Nova-OS/actions/runs/44019396347),
+[Build #8](https://github.com/juliermeleal55-stack/ONEXT-OS/actions/runs/44019396347),
 passou pela compilação das ferramentas e estava na etapa de download de firmware
 no último check. Nenhum ZIP S10+ validado, flash ou boot é afirmado.

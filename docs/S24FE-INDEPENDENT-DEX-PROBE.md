@@ -48,5 +48,5 @@ A integração é fonte para próximos builds da base S24 FE. O ZIP Alpha 2 já 
 ### Execuções desta implementação
 
 - Código integrado: `119b0e0`.
-- [CI de fontes 42637545825](https://github.com/juliermeleal55-stack/X-Nova-OS/actions/runs/42637545825): **SUCCESS**, confirmando a validação em checkout limpo no GitHub.
-- [Validação real S24 FE 42637545811](https://github.com/juliermeleal55-stack/X-Nova-OS/actions/runs/42637545811): iniciada; último estado consultado **in_progress**, instalando dependências do host. Resultado final ainda desconhecido. Não foi iniciado outro build completo de ROM.
+- [CI de fontes 42637545825](https://github.com/juliermeleal55-stack/ONEXT-OS/actions/runs/42637545825): **SUCCESS**, confirmando a validação em checkout limpo no GitHub.
+- [Validação real S24 FE 42637545811](https://github.com/juliermeleal55-stack/ONEXT-OS/actions/runs/42637545811): iniciada; último estado consultado **in_progress**, instalando dependências do host. Resultado final ainda desconhecido. Não foi iniciado outro build completo de ROM.
