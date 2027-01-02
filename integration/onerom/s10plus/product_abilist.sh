@@ -163,4 +163,11 @@ LOG_STEP_OUT
 # A failing service must not reboot the whole phone while the port is being brought up.
 python3 "$NATIVE" init "$SYSTEM_ROOT/bin/init" || return 1
 
+# The donor density is meant for a 1080p panel; the S10+ runs at 1440x3040
+# (OneROM TARGET_LCD_DENSITY). Without this everything renders very small.
+for part in system vendor product; do
+    SET_PROP "$part" "ro.sf.lcd_density" "560" || return 1
+    SET_PROP "$part" "ro.sf.init.lcd_density" "560" || return 1
+done
+
 unset NATIVE SYSTEM_ROOT NETBPF_RC NBL_TMP sdhms_output sdhms_model sdhms_region
