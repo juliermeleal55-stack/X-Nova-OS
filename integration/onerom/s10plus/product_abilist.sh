@@ -163,6 +163,16 @@ LOG_STEP_OUT
 # A failing service must not reboot the whole phone while the port is being brought up.
 python3 "$NATIVE" init "$SYSTEM_ROOT/bin/init" || return 1
 
+LOG_STEP_IN "- ONEXT OS default wallpaper"
+if [[ -f "$SYSTEM_ROOT/priv-app/wallpaper-res/wallpaper-res.apk" ]]; then
+    DECODE_APK "system" "system/priv-app/wallpaper-res/wallpaper-res.apk" || return 1
+    python3 "$SRC_DIR/integration/branding/wallpaper.py" \
+        "$APKTOOL_DIR/system/priv-app/wallpaper-res/wallpaper-res.apk" || return 1
+else
+    LOGW "wallpaper-res.apk not found, keeping the donor wallpaper"
+fi
+LOG_STEP_OUT
+
 # The donor density is meant for a 1080p panel; the S10+ runs at 1440x3040
 # (OneROM TARGET_LCD_DENSITY). Without this everything renders very small.
 for part in system vendor product; do
